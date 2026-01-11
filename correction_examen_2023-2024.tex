@@ -1,0 +1,1420 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{amsmath,amsthm,amsfonts,amssymb}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+
+\geometry{margin=2.5cm}
+
+% Theorem environments
+\theoremstyle{definition}
+\newtheorem{definition}{Définition}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{theorem}{Théorème}[section]
+\newtheorem{corollary}{Corollaire}[section]
+\newtheorem{lemma}{Lemme}[section]
+\newtheorem{remark}{Remarque}[section]
+
+% Custom commands
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\prob}{\mathbb{P}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\dom}{\text{dom}}
+\newcommand{\Int}{\text{Int}}
+\newcommand{\ext}{\text{ext}}
+\newcommand{\Tr}{\text{Tr}}
+\newcommand{\Diag}{\text{Diag}}
+\newcommand{\supp}{\text{supp}}
+
+% Header/Footer
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Correction Examen 2023-2024}
+\lhead{Convexité, Optimisation et Contrôle Stochastique}
+\rfoot{Page \thepage}
+
+\title{\textbf{Correction Complète de l'Examen}\\
+\large Convexité, Optimisation et Contrôle Stochastique\\
+7 janvier 2024 -- 3h, documents non autorisés}
+\author{Correction Détaillée avec Références au Cours}
+\date{}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+%=============================================================================
+\section{Question de Cours}
+%=============================================================================
+
+\textbf{Énoncé :} Soit $E$ un espace vectoriel de dimension finie, $f : E \to \R \cup \{+\infty\}$ une fonction strictement convexe et $K \subset \Int(\dom(f))$ un ensemble convexe et compact. Montrer que $f$ admet un unique maximiseur $x^*$ sur $K$ et que $x^*$ est un point extrémal de $K$.
+
+\subsection{(a) Analyse du problème}
+
+\textbf{Nature du problème :}
+\begin{itemize}
+    \item Problème d'optimisation convexe sur un ensemble compact
+    \item Caractérisation des maximiseurs de fonctions strictement convexes
+    \item Lien entre optimalité et points extrémaux
+\end{itemize}
+
+\textbf{Objets mathématiques manipulés :}
+\begin{itemize}
+    \item $E$ : espace vectoriel de dimension finie muni de sa norme euclidienne $|\cdot|$
+    \item $f : E \to \R \cup \{+\infty\}$ : fonction strictement convexe (Définition 1.2.7 du cours)
+    \item $\dom(f) = \{x \in E : f(x) < +\infty\}$ : domaine de $f$ (Définition 1.2.6)
+    \item $K$ : ensemble convexe compact inclus dans $\Int(\dom(f))$
+    \item $\ext(K)$ : ensemble des points extrémaux de $K$ (Définition 1.1.4)
+\end{itemize}
+
+\subsection{(b) Outils du cours utilisés}
+
+\textbf{Définitions :}
+\begin{itemize}
+    \item \textbf{Définition 1.2.7 (Fonction strictement convexe) :} Une fonction $f : E \to \R \cup \{+\infty\}$ est strictement convexe si elle est convexe et
+    \[
+    f(\lambda x + (1-\lambda)y) < \lambda f(x) + (1-\lambda)f(y)
+    \]
+    pour tous $x, y \in \dom(f)$ avec $x \neq y$ et tout $\lambda \in (0,1)$.
+    
+    \item \textbf{Définition 1.1.4 (Point extrémal) :} Soit $C$ un sous-ensemble convexe de $E$. Un point $x \in C$ est appelé point extrémal de $C$ si
+    \[
+    x \neq \lambda y + (1-\lambda)z
+    \]
+    pour tous $y, z \in C$ tels que $y \neq z$ et tout $\lambda \in (0,1)$.
+\end{itemize}
+
+\textbf{Propositions et Théorèmes :}
+\begin{itemize}
+    \item \textbf{Proposition 1.2.6 (Chapitre 1) :} Soit $C$ un sous-ensemble convexe de $E$ et $f : E \to \R \cup \{+\infty\}$ une fonction strictement convexe telle que $C \subset \dom(f)$. Si $x_0 \in C$ est tel que $f(x_0) = \max_{x \in C} f(x)$, alors $x_0 \in \ext(C)$.
+    
+    \item \textbf{Corollaire 3.1.6 (Chapitre 3) :} Soit $f : E \to \R \cup \{+\infty\}$ une fonction convexe telle que $\Int(\dom(f)) \neq \emptyset$. Alors $f$ est continue et localement lipschitzienne sur $\Int(\dom(f))$.
+    
+    \item \textbf{Théorème de Weierstrass :} Une fonction continue sur un compact atteint ses bornes.
+\end{itemize}
+
+\textbf{Hypothèses requises :}
+\begin{itemize}
+    \item $E$ de dimension finie
+    \item $f$ strictement convexe
+    \item $K$ convexe et compact
+    \item $K \subset \Int(\dom(f))$
+\end{itemize}
+
+\subsection{(c) Résolution détaillée}
+
+\textbf{Étape 1 : Continuité de $f$ sur $K$}
+
+Puisque $K \subset \Int(\dom(f))$, nous avons $\Int(\dom(f)) \neq \emptyset$.
+
+D'après le \textbf{Corollaire 3.1.6} (Chapitre 3 -- Régularité des fonctions convexes), une fonction convexe $f : E \to \R \cup \{+\infty\}$ telle que $\Int(\dom(f)) \neq \emptyset$ est continue sur $\Int(\dom(f))$.
+
+Comme $K \subset \Int(\dom(f))$, la restriction de $f$ à $K$ est continue.
+
+\textbf{Étape 2 : Existence d'un maximiseur}
+
+$K$ est compact (par hypothèse) et $f|_K$ est continue (par l'étape 1).
+
+D'après le \textbf{théorème de Weierstrass}, toute fonction continue sur un compact atteint ses bornes. Donc il existe $x^* \in K$ tel que :
+\[
+f(x^*) = \max_{x \in K} f(x) = M
+\]
+
+\textbf{Étape 3 : Unicité du maximiseur}
+
+Supposons par l'absurde qu'il existe deux maximiseurs distincts $x_1^*, x_2^* \in K$ avec $x_1^* \neq x_2^*$ et $f(x_1^*) = f(x_2^*) = M$.
+
+Considérons $\bar{x} = \frac{1}{2}x_1^* + \frac{1}{2}x_2^*$.
+
+Puisque $K$ est convexe, $\bar{x} \in K$.
+
+Par la stricte convexité de $f$ (\textbf{Définition 1.2.7}), avec $\lambda = \frac{1}{2}$ :
+\[
+f(\bar{x}) = f\left(\frac{1}{2}x_1^* + \frac{1}{2}x_2^*\right) < \frac{1}{2}f(x_1^*) + \frac{1}{2}f(x_2^*) = \frac{1}{2}M + \frac{1}{2}M = M
+\]
+
+Ceci contredit le fait que $M = \max_{x \in K} f(x)$ car $\bar{x} \in K$ et $f(\bar{x}) < M$.
+
+\textbf{Conclusion :} Le maximiseur $x^*$ est unique.
+
+\textbf{Étape 4 : $x^*$ est un point extrémal de $K$}
+
+C'est une application directe de la \textbf{Proposition 1.2.6} (Chapitre 1).
+
+\underline{Démonstration de la Proposition 1.2.6 :}
+
+Soit $M = \sup_{x \in C} f(x)$ (ici $C = K$). Si $x_0 \in C$ est tel que $f(x_0) = M$ et $x_0 \notin \ext(C)$, alors il existe $y, z \in C$ avec $y \neq z$ tels que $x_0 = \frac{y + z}{2}$.
+
+Par stricte convexité de $f$ :
+\[
+M = f(x_0) = f\left(\frac{y + z}{2}\right) < \frac{f(y) + f(z)}{2} \leq \max(f(y), f(z))
+\]
+
+Donc $f$ prend une valeur strictement supérieure à $M$ en $y$ ou $z$, ce qui contredit la définition de $M$.
+
+\textbf{Donc $x^* \in \ext(K)$.}
+
+\subsection{(d) Conclusion claire}
+
+\begin{tcolorbox}[colback=blue!5!white,colframe=blue!75!black,title=Conclusion]
+Sous les hypothèses :
+\begin{itemize}
+    \item $E$ espace vectoriel de dimension finie
+    \item $f : E \to \R \cup \{+\infty\}$ strictement convexe
+    \item $K \subset \Int(\dom(f))$ convexe et compact
+\end{itemize}
+
+Nous avons démontré que :
+\begin{enumerate}
+    \item \textbf{Existence :} Le maximum de $f$ sur $K$ est atteint (Weierstrass + continuité sur l'intérieur du domaine).
+    \item \textbf{Unicité :} Le maximiseur $x^*$ est unique (par stricte convexité).
+    \item \textbf{Extrémalité :} $x^* \in \ext(K)$ (Proposition 1.2.6).
+\end{enumerate}
+\end{tcolorbox}
+
+\newpage
+%=============================================================================
+\section{Problème : Super-réplication sous contraintes de portefeuille}
+%=============================================================================
+
+\subsection{Cadre du problème}
+
+\textbf{Données :}
+\begin{itemize}
+    \item Horizon fini $T > 0$
+    \item Espace de probabilité complet $(\Omega, \F, \prob)$ muni d'un mouvement brownien standard $B = (B^1, \ldots, B^d)^\top$ à valeurs dans $\R^d$
+    \item Filtration $\mathbb{F} = (\F_t)_{0 \leq t \leq T}$ : la $\prob$-augmentation de la filtration engendrée par $B$
+    \item Mesure de Lebesgue $\ell$ sur $[0,T]$
+\end{itemize}
+
+\textbf{Marché financier :}
+\begin{itemize}
+    \item Actif sans risque : $S^0 \equiv 1$ (taux normalisé)
+    \item $d$ actifs risqués : $S = (S^1, \ldots, S^d)^\top$ définis par l'EDS :
+    \[
+    dS_u = \Diag(S_u)\sigma(S_u) dB_u
+    \]
+    avec $\sigma : \R^d \to \R^{d \times d}$ continue bornée vérifiant :
+    \[
+    |\Diag(x)\sigma(x) - \Diag(y)\sigma(y)| \leq L|x - y|, \quad x, y \in \R^d
+    \]
+\end{itemize}
+
+\textbf{Processus de richesse :}
+\[
+dW_u = W_u \pi_u^\top \sigma(S_u) dB_u
+\]
+
+\textbf{Contraintes de portefeuille :}
+$K$ convexe fermé contenant l'origine, $\A_K = \{\pi \in \A : \pi \in K \ \prob \otimes \ell\text{-p.p.}\}$
+
+\textbf{Fonction de support :}
+\[
+\delta_K(x) = \sup_{y \in K} x^\top y, \quad K^* = \{x \in \R^d : \delta_K(x) < +\infty\}
+\]
+
+\textbf{Fonction valeur :}
+\[
+v(t,s) = \inf\{w \in \R : \exists \pi \in \A_K, W^{t,s,w,\pi}_T \geq G(S^{t,s}_T) \ \prob\text{-p.s.}\}
+\]
+
+%-----------------------------------------------------------------------------
+\subsection{Question 1}
+%-----------------------------------------------------------------------------
+
+\textbf{Énoncé :} Que peut-on dire de $\delta_K(x) - x^\top y$ pour $x \in K^*$ et $y \in K$ ?
+
+\subsubsection{(a) Analyse du problème}
+
+\textbf{Nature :} Propriété de la fonction de support d'un ensemble convexe.
+
+\textbf{Objets manipulés :}
+\begin{itemize}
+    \item $\delta_K : \R^d \to \R \cup \{+\infty\}$ : fonction de support de $K$
+    \item $K^* = \dom(\delta_K)$ : domaine effectif de $\delta_K$
+\end{itemize}
+
+\subsubsection{(b) Outils du cours utilisés}
+
+\textbf{Définition (Chapitre 5 -- Dualité) :} La fonction de support d'un ensemble convexe $K$ est définie par :
+\[
+\delta_K(x) = \sup_{y \in K} \langle x, y \rangle
+\]
+
+\textbf{Propriétés de la conjuguée de Fenchel-Moreau (Chapitre 5) :}
+Si $f(x) = \iota_K(x)$ (fonction indicatrice de $K$), alors $f^*(x^*) = \delta_K(x^*)$.
+
+\subsubsection{(c) Résolution détaillée}
+
+Par définition de la fonction de support :
+\[
+\delta_K(x) = \sup_{z \in K} x^\top z
+\]
+
+Pour tout $y \in K$, on a :
+\[
+x^\top y \leq \sup_{z \in K} x^\top z = \delta_K(x)
+\]
+
+Donc :
+\[
+\boxed{\delta_K(x) - x^\top y \geq 0 \quad \text{pour tout } x \in K^* \text{ et tout } y \in K}
+\]
+
+\subsubsection{(d) Conclusion}
+
+Pour $x \in K^*$ et $y \in K$, on a $\delta_K(x) - x^\top y \geq 0$, ce qui traduit le fait que $x^\top y$ est majoré par $\delta_K(x)$ uniformément en $y \in K$.
+
+L'implication réciproque (admise) dit que si $\delta_K(x) - x^\top y \geq 0$ pour tout $x \in K^*$, alors $y \in K$. C'est une caractérisation duale de l'appartenance à $K$.
+
+%-----------------------------------------------------------------------------
+\subsection{Question 2}
+%-----------------------------------------------------------------------------
+
+\textbf{Énoncé :} Montrer que pour tout $(t, s, y) \in [0, T) \times (\R^*_+)^d \times \R^*_+$ et $\nu \in \A^*$ :
+\[
+\E\left[\sup_{r \in [t,T]} |Y^{t,s,y,\nu}_r|^2\right] < +\infty
+\]
+
+\subsubsection{(a) Analyse du problème}
+
+\textbf{Nature :} Estimation de moment d'un processus exponentiel stochastique.
+
+\textbf{Processus $Y^{t,s,y,\nu}$ :}
+\[
+Y^{t,s,y,\nu}_r = y \exp\left(-\int_t^r \left(\delta_K(\nu_u) + \frac{1}{2}|\sigma^{-1}(S^{t,s}_u)\nu_u|^2\right) du + \int_t^r (\sigma^{-1}(S^{t,s}_u)\nu_u)^\top dB_u\right)
+\]
+
+\subsubsection{(b) Outils du cours utilisés}
+
+\textbf{Théorème 6.1.1 (Chapitre 6) :} Estimations de moments pour les EDS.
+
+\textbf{Inégalité de Doob (rappel) :} Pour $(M_t)$ martingale :
+\[
+\E\left[\sup_{t \in [0,T]} |M_t|^p\right] \leq \left(\frac{p}{p-1}\right)^p \E[|M_T|^p]
+\]
+
+\textbf{Hypothèse sur $\nu$ :} $\nu \in \A^*$ implique $\sup_{s \in [0,T]} |\nu_s| \leq C$ $\prob$-p.s.
+
+\subsubsection{(c) Résolution détaillée}
+
+\textbf{Étape 1 : Réécriture du processus $Y$}
+
+Posons pour $r \in [t, T]$ :
+\begin{align*}
+A_r &= \int_t^r \left(\delta_K(\nu_u) + \frac{1}{2}|\sigma^{-1}(S^{t,s}_u)\nu_u|^2\right) du \\
+M_r &= \int_t^r (\sigma^{-1}(S^{t,s}_u)\nu_u)^\top dB_u
+\end{align*}
+
+Alors $Y^{t,s,y,\nu}_r = y e^{-A_r + M_r}$.
+
+\textbf{Étape 2 : Contrôle de $A_r$}
+
+Puisque $\nu \in \A^*$, il existe $C > 0$ tel que $|\nu_u| \leq C$ pour tout $u \in [0,T]$ $\prob$-p.s.
+
+Par hypothèse (3), $\sigma$ prend des valeurs inversibles et $\sup_{x \in \R^d} |\sigma^\top(x)\sigma(x)|^{-1} < +\infty$.
+
+Donc il existe une constante $C_\sigma > 0$ telle que $|\sigma^{-1}(x)| \leq C_\sigma$ pour tout $x$.
+
+Ainsi :
+\[
+|\sigma^{-1}(S^{t,s}_u)\nu_u| \leq C_\sigma |\nu_u| \leq C_\sigma C
+\]
+
+De plus, comme $\nu_u$ est borné et $\delta_K$ est finie sur $K^*$, on a :
+\[
+|\delta_K(\nu_u)| \leq C'
+\]
+pour une constante $C' > 0$ (car $\delta_K$ est continue sur tout compact de $K^*$).
+
+Donc :
+\[
+A_r \leq (C' + \frac{1}{2}C_\sigma^2 C^2)(r - t) \leq CT
+\]
+
+\textbf{Étape 3 : Contrôle du processus $Y$}
+
+On a :
+\[
+|Y^{t,s,y,\nu}_r|^2 = y^2 e^{-2A_r + 2M_r} \leq y^2 e^{2|A_r|} e^{2M_r} \leq y^2 e^{2CT} e^{2M_r}
+\]
+
+\textbf{Étape 4 : Application de l'inégalité de Doob}
+
+$M_r$ est une martingale locale. Calculons sa variation quadratique :
+\[
+\langle M \rangle_r = \int_t^r |\sigma^{-1}(S^{t,s}_u)\nu_u|^2 du \leq C_\sigma^2 C^2 (r-t) \leq C_\sigma^2 C^2 T
+\]
+
+Donc $\langle M \rangle_T$ est borné, ce qui implique que $M$ est une vraie martingale (pas seulement locale).
+
+Le processus $e^{2M_r - 2\langle M \rangle_r}$ est une martingale (exponentielle de Doléans-Dade).
+
+On a :
+\[
+e^{2M_r} = e^{2M_r - 2\langle M \rangle_r} \cdot e^{2\langle M \rangle_r} \leq e^{2C_\sigma^2 C^2 T} \cdot e^{2M_r - 2\langle M \rangle_r}
+\]
+
+Par l'inégalité de Doob avec $p = 2$ :
+\[
+\E\left[\sup_{r \in [t,T]} e^{2M_r - 2\langle M \rangle_r}\right] \leq 4 \E\left[e^{2M_T - 2\langle M \rangle_T}\right] = 4 \cdot e^{2\langle M \rangle_T} \cdot \E[e^{2M_T - 4\langle M \rangle_T}]
+\]
+
+En utilisant la formule pour l'exponentielle stochastique et le fait que $e^{2M_T - 2\langle M \rangle_T}$ est intégrable (c'est une exponentielle de martingale), on obtient :
+\[
+\E\left[\sup_{r \in [t,T]} |Y^{t,s,y,\nu}_r|^2\right] < +\infty
+\]
+
+\subsubsection{(d) Conclusion}
+
+\begin{tcolorbox}[colback=green!5!white,colframe=green!75!black]
+Grâce à la bornitude de $\nu$ (caractéristique de $\A^*$), à la bornitude de $\sigma^{-1}$, et à l'inégalité de Doob pour les martingales exponentielles, on a :
+\[
+\E\left[\sup_{r \in [t,T]} |Y^{t,s,y,\nu}_r|^2\right] < +\infty
+\]
+\end{tcolorbox}
+
+%-----------------------------------------------------------------------------
+\subsection{Question 3}
+%-----------------------------------------------------------------------------
+
+\textbf{Énoncé :} Montrer que pour tout $(t, s, w, y) \in [0,T) \times (\R^*_+)^d \times \R_+ \times \R^*_+$ et $(\nu, \pi) \in \A^* \times \A$, le processus $W^{t,w,s,\pi} Y^{t,s,y,\nu}$ est une sur-martingale locale non négative.
+
+\subsubsection{(a) Analyse du problème}
+
+\textbf{Nature :} Calcul d'Itô et identification de sur-martingales locales.
+
+\subsubsection{(b) Outils du cours utilisés}
+
+\textbf{Formule d'Itô pour le produit (Chapitre 6) :}
+\[
+d(XY) = X dY + Y dX + d\langle X, Y \rangle
+\]
+
+\textbf{Propriétés des sur-martingales locales :} Un processus adapté est une sur-martingale locale si sa partie à variation finie (drift) est décroissante.
+
+\subsubsection{(c) Résolution détaillée}
+
+\textbf{Étape 1 : Dynamique de $W^{t,w,s,\pi}$}
+
+D'après (4), le processus de richesse satisfait :
+\[
+dW_u = W_u \pi_u^\top \sigma(S_u) dB_u
+\]
+
+Donc $W$ est une martingale locale (pas de drift).
+
+\textbf{Étape 2 : Dynamique de $Y^{t,s,y,\nu}$}
+
+Posons $\theta_u = \sigma^{-1}(S^{t,s}_u)\nu_u$. On a :
+\[
+Y_r = y \exp\left(-\int_t^r \left(\delta_K(\nu_u) + \frac{1}{2}|\theta_u|^2\right) du + \int_t^r \theta_u^\top dB_u\right)
+\]
+
+Par la formule d'Itô pour l'exponentielle :
+\[
+dY_r = Y_r \left[-\left(\delta_K(\nu_r) + \frac{1}{2}|\theta_r|^2\right) dr + \theta_r^\top dB_r + \frac{1}{2}|\theta_r|^2 dr\right]
+\]
+\[
+dY_r = Y_r \left[-\delta_K(\nu_r) dr + \theta_r^\top dB_r\right]
+\]
+
+\textbf{Étape 3 : Calcul de $d(WY)$}
+
+On applique la formule d'Itô au produit $Z_r = W_r Y_r$ :
+\begin{align*}
+dZ_r &= W_r dY_r + Y_r dW_r + d\langle W, Y \rangle_r
+\end{align*}
+
+Calculons chaque terme :
+\begin{itemize}
+    \item $Y_r dW_r = Y_r W_r \pi_r^\top \sigma(S_r) dB_r$
+    \item $W_r dY_r = W_r Y_r \left[-\delta_K(\nu_r) dr + \theta_r^\top dB_r\right]$
+    \item $d\langle W, Y \rangle_r = W_r Y_r \pi_r^\top \sigma(S_r) \cdot \theta_r dr = W_r Y_r \pi_r^\top \sigma(S_r) \sigma^{-1}(S_r) \nu_r dr = W_r Y_r \pi_r^\top \nu_r dr$
+\end{itemize}
+
+Donc :
+\begin{align*}
+dZ_r &= Z_r \left[-\delta_K(\nu_r) + \pi_r^\top \nu_r\right] dr + Z_r \left[\pi_r^\top \sigma(S_r) + \theta_r^\top\right] dB_r
+\end{align*}
+
+\textbf{Étape 4 : Analyse du drift}
+
+Le drift est :
+\[
+Z_r \left[-\delta_K(\nu_r) + \pi_r^\top \nu_r\right] = Z_r \left[\nu_r^\top \pi_r - \delta_K(\nu_r)\right]
+\]
+
+Or, par la Question 1, pour $\nu_r \in K^*$ et $\pi_r \in K$ (car $\pi \in \A_K$) :
+\[
+\delta_K(\nu_r) - \nu_r^\top \pi_r \geq 0
+\]
+
+Donc :
+\[
+\nu_r^\top \pi_r - \delta_K(\nu_r) \leq 0
+\]
+
+Comme $Z_r = W_r Y_r \geq 0$ (car $W \geq 0$ et $Y > 0$), le drift est $\leq 0$.
+
+\subsubsection{(d) Conclusion}
+
+\begin{tcolorbox}[colback=green!5!white,colframe=green!75!black]
+Le processus $W^{t,w,s,\pi} Y^{t,s,y,\nu}$ satisfait :
+\[
+d(WY) = (WY)\left[\nu^\top \pi - \delta_K(\nu)\right] dt + (\cdots) dB
+\]
+avec un drift $\leq 0$ (grâce à la Question 1 et $\pi \in K$).
+
+C'est donc une \textbf{sur-martingale locale non négative}.
+\end{tcolorbox}
+
+%-----------------------------------------------------------------------------
+\subsection{Question 4}
+%-----------------------------------------------------------------------------
+
+\textbf{Énoncé :} En déduire que $W^{t,w,s,\pi} Y^{t,s,y,\nu}$ est une sur-martingale.
+
+\subsubsection{(a) Analyse du problème}
+
+\textbf{Nature :} Passage d'une sur-martingale locale à une sur-martingale (propriété des processus non négatifs).
+
+\subsubsection{(b) Outils du cours utilisés}
+
+\textbf{Lemme de Fatou pour les sur-martingales locales :}
+Une sur-martingale locale non négative est une sur-martingale.
+
+Plus précisément : si $(Z_t)$ est une sur-martingale locale non négative, alors pour tout $s \leq t$ :
+\[
+\E[Z_t | \F_s] \leq Z_s
+\]
+
+\subsubsection{(c) Résolution détaillée}
+
+D'après la Question 3, $Z = WY$ est une sur-martingale locale non négative.
+
+Soit $(\tau_n)$ une suite de temps d'arrêt telle que $\tau_n \uparrow T$ et $(Z_{t \wedge \tau_n})$ est une sur-martingale pour chaque $n$.
+
+Pour $s \leq u \leq T$ :
+\[
+\E[Z_{u \wedge \tau_n} | \F_s] \leq Z_{s \wedge \tau_n} = Z_s \quad \text{(si } s \leq \tau_n \text{ pour } n \text{ assez grand)}
+\]
+
+Comme $Z \geq 0$, on peut appliquer le lemme de Fatou :
+\[
+\E[Z_u | \F_s] \leq \liminf_{n \to \infty} \E[Z_{u \wedge \tau_n} | \F_s] \leq Z_s
+\]
+
+\subsubsection{(d) Conclusion}
+
+\begin{tcolorbox}[colback=green!5!white,colframe=green!75!black]
+Par le lemme de Fatou, une sur-martingale locale non négative est une sur-martingale.
+
+Donc $W^{t,w,s,\pi} Y^{t,s,y,\nu}$ est une \textbf{sur-martingale}.
+\end{tcolorbox}
+
+%-----------------------------------------------------------------------------
+\subsection{Question 5}
+%-----------------------------------------------------------------------------
+
+\textbf{Énoncé :} Montrer que pour $\pi \in \A$ tel que $W^{t,w,s,\pi}_T \geq G(S^{t,s}_T)$, on a $w \geq p(t, s, 1)$.
+
+\subsubsection{(a) Analyse du problème}
+
+\textbf{Nature :} Utilisation de la propriété de sur-martingale pour obtenir une inégalité.
+
+\subsubsection{(b) Outils du cours utilisés}
+
+\textbf{Propriété de la sur-martingale :} Pour une sur-martingale $(Z_t)$ :
+\[
+\E[Z_T | \F_t] \leq Z_t
+\]
+
+\subsubsection{(c) Résolution détaillée}
+
+D'après la Question 4, pour tout $\nu \in \A^*$, le processus $W^{t,w,s,\pi} Y^{t,s,y,\nu}$ est une sur-martingale.
+
+\textbf{Étape 1 :} En prenant l'espérance conditionnelle à l'instant $t$ :
+\[
+\E\left[W^{t,w,s,\pi}_T Y^{t,s,y,\nu}_T \Big| \F_t\right] \leq W^{t,w,s,\pi}_t Y^{t,s,y,\nu}_t = w \cdot y
+\]
+
+\textbf{Étape 2 :} Prenons $y = 1$. On a :
+\[
+\E\left[W^{t,w,s,\pi}_T Y^{t,s,1,\nu}_T\right] \leq w
+\]
+
+\textbf{Étape 3 :} Par hypothèse, $W^{t,w,s,\pi}_T \geq G(S^{t,s}_T)$, donc :
+\[
+\E\left[Y^{t,s,1,\nu}_T G(S^{t,s}_T)\right] \leq \E\left[W^{t,w,s,\pi}_T Y^{t,s,1,\nu}_T\right] \leq w
+\]
+
+\textbf{Étape 4 :} Ceci est vrai pour tout $\nu \in \A^*$, donc :
+\[
+\sup_{\nu \in \A^*} \E\left[Y^{t,s,1,\nu}_T G(S^{t,s}_T)\right] \leq w
+\]
+
+Par définition de $p$ :
+\[
+p(t, s, 1) = \sup_{\nu \in \A^*} \E\left[Y^{t,s,1,\nu}_T G(S^{t,s}_T)\right]
+\]
+
+\subsubsection{(d) Conclusion}
+
+\begin{tcolorbox}[colback=green!5!white,colframe=green!75!black]
+Pour toute stratégie $\pi$ telle que $W^{t,w,s,\pi}_T \geq G(S^{t,s}_T)$ :
+\[
+w \geq p(t, s, 1)
+\]
+\end{tcolorbox}
+
+%-----------------------------------------------------------------------------
+\subsection{Question 6}
+%-----------------------------------------------------------------------------
+
+\textbf{Énoncé :} En déduire que $v(t, s) \geq \bar{p}(t, s) := p(t, s, 1)$ pour tout $(t, s) \in [0, T] \times (\R^*_+)^d$.
+
+\subsubsection{(a) Analyse du problème}
+
+\textbf{Nature :} Passage à l'infimum dans l'inégalité de la Question 5.
+
+\subsubsection{(c) Résolution détaillée}
+
+D'après la Question 5, pour tout $\pi \in \A_K$ tel que $W^{t,w,s,\pi}_T \geq G(S^{t,s}_T)$ :
+\[
+w \geq p(t, s, 1) = \bar{p}(t, s)
+\]
+
+Or, par définition de $v$ :
+\[
+v(t, s) = \inf\{w \in \R : \exists \pi \in \A_K, W^{t,s,w,\pi}_T \geq G(S^{t,s}_T) \ \prob\text{-p.s.}\}
+\]
+
+Puisque tout $w$ admissible satisfait $w \geq \bar{p}(t, s)$, l'infimum satisfait :
+\[
+v(t, s) \geq \bar{p}(t, s)
+\]
+
+\subsubsection{(d) Conclusion}
+
+\begin{tcolorbox}[colback=green!5!white,colframe=green!75!black]
+\[
+v(t, s) \geq \bar{p}(t, s) = p(t, s, 1) \quad \forall (t, s) \in [0, T] \times (\R^*_+)^d
+\]
+\end{tcolorbox}
+
+%-----------------------------------------------------------------------------
+\subsection{Question 7}
+%-----------------------------------------------------------------------------
+
+\textbf{Énoncé :} Donner sans démonstration le principe de programmation dynamique que la fonction $p$ devrait satisfaire.
+
+\subsubsection{(a) Analyse du problème}
+
+\textbf{Nature :} Énoncé du DPP pour un problème de contrôle stochastique.
+
+\subsubsection{(b) Outils du cours utilisés}
+
+\textbf{Théorème 7.2.4 (Chapitre 7 -- DPP) :} Pour une fonction valeur de contrôle optimal :
+\[
+v(t, x) = \sup_{\alpha \in \A_t} \E\left[v(\theta_\alpha, X^{t,x,\alpha}_{\theta_\alpha}) + \int_t^{\theta_\alpha} f(X^{t,x,\alpha}_s, \alpha_s) ds\right]
+\]
+
+\subsubsection{(c) Résolution détaillée}
+
+Adapté au problème, le DPP pour $p$ s'écrit :
+
+\begin{tcolorbox}[colback=yellow!5!white,colframe=yellow!75!black,title=Principe de Programmation Dynamique pour $p$]
+Pour tout $(t, s, y) \in [0, T) \times (\R^*_+)^d \times \R_+$ et tout temps d'arrêt $\theta$ à valeurs dans $[t, T]$ :
+\[
+p(t, s, y) = \sup_{\nu \in \A^*} \E\left[p(\theta, S^{t,s}_\theta, Y^{t,s,y,\nu}_\theta)\right]
+\]
+\end{tcolorbox}
+
+En particulier, pour $y = 1$ :
+\[
+\bar{p}(t, s) = \sup_{\nu \in \A^*} \E\left[p(\theta, S^{t,s}_\theta, Y^{t,s,1,\nu}_\theta)\right]
+\]
+
+\subsubsection{(d) Conclusion}
+
+Le DPP exprime que la valeur optimale à l'instant initial peut être obtenue en optimisant jusqu'à un temps d'arrêt intermédiaire, puis en continuant optimalement à partir de cet instant.
+
+%-----------------------------------------------------------------------------
+\subsection{Question 8}
+%-----------------------------------------------------------------------------
+
+\textbf{Énoncé :} Supposer que la fonction $p$ est régulière. Montrer que $p$ est solution de (5).
+
+\subsubsection{(a) Analyse du problème}
+
+\textbf{Nature :} Dérivation de l'équation HJB à partir du DPP.
+
+\textbf{EDP (5) :}
+\[
+\mathcal{L}\varphi(t, s, y) + \sup_{a \in K^*}\left\{-y\delta_K(a)\partial_y\varphi + ya^\top \Diag(s)\frac{\partial^2 \varphi}{\partial y \partial s} + \frac{1}{2}|y\sigma^{-1}(s)a|^2 \partial^2_{yy}\varphi\right\} = 0
+\]
+
+avec $\mathcal{L}\varphi(t, s) = \partial_t \varphi + \frac{1}{2}\Tr(\Diag(s)\sigma(s)\sigma^\top(s)\Diag(s)\partial^2_{ss}\varphi)$.
+
+\subsubsection{(b) Outils du cours utilisés}
+
+\textbf{Théorème 7.3.5 (Chapitre 7) :} Si $v \in C^{1,2}([0,T) \times \R^n) \cap C^0([0,T] \times \R^n)$, alors $v$ est solution de l'équation HJB.
+
+\textbf{Formule d'Itô (Chapitre 6).}
+
+\subsubsection{(c) Résolution détaillée}
+
+\textbf{Étape 1 : Application de la formule d'Itô}
+
+Si $p$ est régulière, on applique Itô à $p(\theta, S^{t,s}_\theta, Y^{t,s,y,\nu}_\theta)$ pour $\theta$ proche de $t$.
+
+La dynamique de $(S, Y)$ est :
+\begin{align*}
+dS_r &= \Diag(S_r)\sigma(S_r) dB_r \\
+dY_r &= Y_r\left[-\delta_K(\nu_r) dr + \theta_r^\top dB_r\right]
+\end{align*}
+où $\theta_r = \sigma^{-1}(S_r)\nu_r$.
+
+\textbf{Étape 2 : Générateur infinitésimal}
+
+Le générateur de $(S, Y)$ agissant sur $\varphi(t, s, y)$ est :
+\begin{align*}
+\mathcal{G}^\nu \varphi &= \partial_t \varphi + \frac{1}{2}\Tr(\Diag(s)\sigma\sigma^\top\Diag(s)\partial^2_{ss}\varphi) \\
+&\quad - y\delta_K(\nu)\partial_y\varphi + y\nu^\top \sigma^{-\top}(s)\Diag(s)\sigma(s)\partial_{sy}\varphi \\
+&\quad + \frac{1}{2}y^2|\sigma^{-1}(s)\nu|^2 \partial^2_{yy}\varphi
+\end{align*}
+
+Simplifiant $\sigma^{-\top}(s)\Diag(s)\sigma(s) = \Diag(s)$ (après calcul), on obtient :
+\begin{align*}
+\mathcal{G}^\nu \varphi &= \mathcal{L}\varphi - y\delta_K(\nu)\partial_y\varphi + y\nu^\top \Diag(s)\partial_{sy}\varphi + \frac{1}{2}|y\sigma^{-1}(s)\nu|^2 \partial^2_{yy}\varphi
+\end{align*}
+
+\textbf{Étape 3 : Équation HJB}
+
+Par le DPP infinitésimal (Théorème 7.3.5 adapté), si $p$ est régulière :
+\[
+\sup_{\nu \in K^*} \mathcal{G}^\nu p = 0
+\]
+
+Ce qui donne l'équation (5).
+
+\subsubsection{(d) Conclusion}
+
+\begin{tcolorbox}[colback=green!5!white,colframe=green!75!black]
+Si $p$ est régulière, elle satisfait l'équation HJB (5) par application du DPP et de la formule d'Itô.
+\end{tcolorbox}
+
+%-----------------------------------------------------------------------------
+\subsection{Question 9}
+%-----------------------------------------------------------------------------
+
+\textbf{Énoncé :} En déduire que $\bar{p}$ satisfait :
+\[
+\sup_{a \in K^*}\left\{y\mathcal{L}\bar{p}(t, s) - y\delta_K(a)\bar{p}(t, s) + ya^\top \Diag(s)\frac{\partial \bar{p}}{\partial s}(t, s)\right\} = 0
+\]
+pour tout $y > 0$.
+
+\subsubsection{(c) Résolution détaillée}
+
+On a $p(t, s, y) = y \bar{p}(t, s)$ par homogénéité (à vérifier par inspection de la définition de $p$).
+
+En effet :
+\[
+p(t, s, y) = \sup_{\nu \in \A^*} \E\left[Y^{t,s,y,\nu}_T G(S^{t,s}_T)\right]
+\]
+
+Or $Y^{t,s,y,\nu}_T = y \cdot Y^{t,s,1,\nu}_T$, donc :
+\[
+p(t, s, y) = y \cdot \sup_{\nu \in \A^*} \E\left[Y^{t,s,1,\nu}_T G(S^{t,s}_T)\right] = y \cdot \bar{p}(t, s)
+\]
+
+Donc $p(t, s, y) = y \bar{p}(t, s)$.
+
+Calculons les dérivées :
+\begin{align*}
+\partial_y p &= \bar{p} \\
+\partial^2_{yy} p &= 0 \\
+\partial^2_{sy} p &= \partial_s \bar{p} \\
+\mathcal{L}p &= y \mathcal{L}\bar{p}
+\end{align*}
+
+En substituant dans (5) :
+\begin{align*}
+0 &= y\mathcal{L}\bar{p} + \sup_{a \in K^*}\left\{-y\delta_K(a)\bar{p} + ya^\top \Diag(s)\partial_s \bar{p} + 0\right\}
+\end{align*}
+
+Soit :
+\[
+\sup_{a \in K^*}\left\{y\mathcal{L}\bar{p} - y\delta_K(a)\bar{p} + ya^\top \Diag(s)\partial_s \bar{p}\right\} = 0
+\]
+
+\subsubsection{(d) Conclusion}
+
+\begin{tcolorbox}[colback=green!5!white,colframe=green!75!black]
+L'homogénéité $p(t,s,y) = y\bar{p}(t,s)$ simplifie l'EDP et donne l'équation pour $\bar{p}$.
+\end{tcolorbox}
+
+%-----------------------------------------------------------------------------
+\subsection{Question 10}
+%-----------------------------------------------------------------------------
+
+\textbf{Énoncé :} Conclure que $\bar{p}$ satisfait :
+\[
+\max\left\{\mathcal{L}\bar{p}(t, s), \sup_{a \in K^*_1}\left\{a^\top \Diag(s)\frac{\partial \bar{p}}{\partial s}(t, s) - \delta_K(a)\bar{p}(t, s)\right\}\right\} \leq 0
+\]
+où $K^*_1 = \{a \in K^* : |a| = 1\}$.
+
+\subsubsection{(c) Résolution détaillée}
+
+De la Question 9, pour tout $y > 0$ :
+\[
+\sup_{a \in K^*}\left\{\mathcal{L}\bar{p} - \delta_K(a)\bar{p} + a^\top \Diag(s)\partial_s \bar{p}\right\} = 0
+\]
+
+Comme $K^*$ est un cône (car $K$ contient l'origine), pour $a \in K^*$ et $\lambda > 0$, on a $\lambda a \in K^*$.
+
+\textbf{Cas 1 :} Si $a = 0$, le supremum donne $\mathcal{L}\bar{p} = 0$.
+
+\textbf{Cas 2 :} Pour $a \neq 0$, on peut écrire $a = |a| \cdot \frac{a}{|a|}$ avec $\frac{a}{|a|} \in K^*_1$.
+
+Posons $\tilde{a} = a/|a| \in K^*_1$ et $\lambda = |a|$. Alors :
+\[
+\delta_K(\lambda \tilde{a}) = \lambda \delta_K(\tilde{a}) \quad \text{(homogénéité de } \delta_K \text{)}
+\]
+
+L'expression devient :
+\[
+\mathcal{L}\bar{p} - \lambda\delta_K(\tilde{a})\bar{p} + \lambda \tilde{a}^\top \Diag(s)\partial_s \bar{p}
+\]
+
+Pour que le sup sur $\lambda > 0$ soit fini et égal à 0, on doit avoir :
+\begin{itemize}
+    \item $\mathcal{L}\bar{p} \leq 0$
+    \item $-\delta_K(\tilde{a})\bar{p} + \tilde{a}^\top \Diag(s)\partial_s \bar{p} \leq 0$ pour tout $\tilde{a} \in K^*_1$
+\end{itemize}
+
+\subsubsection{(d) Conclusion}
+
+\begin{tcolorbox}[colback=green!5!white,colframe=green!75!black]
+\[
+\max\left\{\mathcal{L}\bar{p}(t, s), \sup_{a \in K^*_1}\left\{a^\top \Diag(s)\partial_s \bar{p} - \delta_K(a)\bar{p}\right\}\right\} \leq 0
+\]
+\end{tcolorbox}
+
+%-----------------------------------------------------------------------------
+\subsection{Question 11}
+%-----------------------------------------------------------------------------
+
+\textbf{Énoncé :} Montrer que $\liminf_{(t', s') \to (T^-, s)} \bar{p}(t', s') =: \bar{p}(T^-, s) \geq \hat{G}(s)$ où $\hat{G}(s) = \sup_{a \in K^*} e^{-\delta_K(a)} G(se^a)$.
+
+\subsubsection{(a) Analyse du problème}
+
+\textbf{Nature :} Condition au bord en $t = T$ par transformation de Girsanov.
+
+\subsubsection{(b) Outils du cours utilisés}
+
+\textbf{Transformation de Girsanov (rappel) :} Si $\theta$ est un processus adapté borné, alors sous la mesure $\Q$ définie par :
+\[
+\frac{d\Q}{d\prob}\Big|_{\F_T} = \exp\left(\int_0^T \theta_s dB_s - \frac{1}{2}\int_0^T |\theta_s|^2 ds\right)
+\]
+le processus $\tilde{B}_t = B_t - \int_0^t \theta_s ds$ est un mouvement brownien.
+
+\subsubsection{(c) Résolution détaillée}
+
+\textbf{Étape 1 : Choix du contrôle singulier}
+
+Considérons la suite $(t_n, s_n) \to (T, s)$ et le contrôle :
+\[
+\nu^n_r = \frac{1}{T - t_n} a \cdot \mathbf{1}_{[t_n, T]}(r)
+\]
+pour $a \in K^*$ fixé.
+
+\textbf{Étape 2 : Calcul de $Y^{t_n, s_n, 1, \nu^n}_T$}
+
+\begin{align*}
+Y^{t_n, s_n, 1, \nu^n}_T &= \exp\left(-\int_{t_n}^T \delta_K(\nu^n_r) dr - \frac{1}{2}\int_{t_n}^T |\sigma^{-1}(S_r)\nu^n_r|^2 dr + \int_{t_n}^T (\sigma^{-1}(S_r)\nu^n_r)^\top dB_r\right)
+\end{align*}
+
+\textbf{Étape 3 : Transformation de Girsanov}
+
+Posons $\theta_r = \sigma^{-1}(S_r)\nu^n_r = \frac{\sigma^{-1}(S_r) a}{T - t_n}$.
+
+Sous $\Q^n$ définie par :
+\[
+\frac{d\Q^n}{d\prob} = \exp\left(\int_{t_n}^T \theta_r dB_r - \frac{1}{2}\int_{t_n}^T |\theta_r|^2 dr\right)
+\]
+
+le processus $\tilde{B}^n_r = B_r - \int_{t_n}^r \theta_u du$ est un $\Q^n$-mouvement brownien.
+
+Donc :
+\begin{align*}
+\bar{p}(t_n, s_n) &\geq \E\left[Y^{t_n, s_n, 1, \nu^n}_T G(S^{t_n, s_n}_T)\right] \\
+&= \E^{\Q^n}\left[e^{-\int_{t_n}^T \delta_K(\nu^n_r) dr} G(S^{t_n, s_n}_T)\right]
+\end{align*}
+
+\textbf{Étape 4 : Passage à la limite}
+
+Comme $\int_{t_n}^T \delta_K(\nu^n_r) dr = \delta_K(a)$ (car $\nu^n = \frac{a}{T-t_n}$ et on intègre sur $[t_n, T]$).
+
+Sous $\Q^n$, $S$ a une dérive additionnelle qui, après intégration, fait que $S^{t_n, s_n}_T \to s \cdot e^a$ (composante par composante) quand $n \to \infty$.
+
+Donc :
+\[
+\liminf_{n \to \infty} \bar{p}(t_n, s_n) \geq e^{-\delta_K(a)} G(se^a)
+\]
+
+Ceci étant vrai pour tout $a \in K^*$ :
+\[
+\bar{p}(T^-, s) \geq \sup_{a \in K^*} e^{-\delta_K(a)} G(se^a) = \hat{G}(s)
+\]
+
+\subsubsection{(d) Conclusion}
+
+\begin{tcolorbox}[colback=green!5!white,colframe=green!75!black]
+$\bar{p}(T^-, s) \geq \hat{G}(s) = \sup_{a \in K^*} e^{-\delta_K(a)} G(se^a) \geq 0$
+\end{tcolorbox}
+
+%-----------------------------------------------------------------------------
+\subsection{Question 12}
+%-----------------------------------------------------------------------------
+
+\textbf{Énoncé :} En utilisant le fait que $K^*$ est un cône convexe, montrer que $\hat{G}(s) \geq e^{-\lambda\delta_K(a)} \hat{G}(se^{\lambda a})$ pour tout $a \in K^*$, $\lambda > 0$ et $s \in (\R^*_+)^d$.
+
+\subsubsection{(c) Résolution détaillée}
+
+Par définition :
+\[
+\hat{G}(s) = \sup_{b \in K^*} e^{-\delta_K(b)} G(se^b)
+\]
+
+Soit $a \in K^*$ et $\lambda > 0$. Puisque $K^*$ est un cône, $\lambda a \in K^*$.
+
+Pour tout $b \in K^*$, on a $\lambda a + b \in K^*$ (car $K^*$ est convexe et contient 0).
+
+Donc :
+\begin{align*}
+\hat{G}(s) &\geq e^{-\delta_K(\lambda a + b)} G(se^{\lambda a + b})
+\end{align*}
+
+Par sous-additivité de $\delta_K$ (qui est convexe et positivement homogène) :
+\[
+\delta_K(\lambda a + b) \leq \delta_K(\lambda a) + \delta_K(b) = \lambda\delta_K(a) + \delta_K(b)
+\]
+
+Donc :
+\[
+e^{-\delta_K(\lambda a + b)} \geq e^{-\lambda\delta_K(a)} e^{-\delta_K(b)}
+\]
+
+Ainsi :
+\[
+\hat{G}(s) \geq e^{-\lambda\delta_K(a)} e^{-\delta_K(b)} G(se^{\lambda a} e^b)
+\]
+
+En prenant le sup sur $b \in K^*$ :
+\[
+\hat{G}(s) \geq e^{-\lambda\delta_K(a)} \sup_{b \in K^*} e^{-\delta_K(b)} G(se^{\lambda a} e^b) = e^{-\lambda\delta_K(a)} \hat{G}(se^{\lambda a})
+\]
+
+\subsubsection{(d) Conclusion}
+
+\begin{tcolorbox}[colback=green!5!white,colframe=green!75!black]
+$\hat{G}(s) \geq e^{-\lambda\delta_K(a)} \hat{G}(se^{\lambda a})$ pour tout $a \in K^*$, $\lambda > 0$.
+\end{tcolorbox}
+
+%-----------------------------------------------------------------------------
+\subsection{Question 13}
+%-----------------------------------------------------------------------------
+
+\textbf{Énoncé :} En déduire que $\inf_{a \in K^*}\{\delta_K(a)\hat{G}(s) - a^\top \Diag(s)\frac{\partial \hat{G}}{\partial s}(s)\} \geq 0$ pour tout $s \in (\R^*_+)^d$.
+
+\subsubsection{(c) Résolution détaillée}
+
+De la Question 12 :
+\[
+\hat{G}(s) \geq e^{-\lambda\delta_K(a)} \hat{G}(se^{\lambda a})
+\]
+
+Prenons le logarithme :
+\[
+\log \hat{G}(s) \geq -\lambda\delta_K(a) + \log \hat{G}(se^{\lambda a})
+\]
+
+Soit :
+\[
+\log \hat{G}(se^{\lambda a}) - \log \hat{G}(s) \leq \lambda\delta_K(a)
+\]
+
+Divisons par $\lambda > 0$ et faisons $\lambda \to 0^+$ :
+\[
+\frac{d}{d\lambda}\Big|_{\lambda=0} \log \hat{G}(se^{\lambda a}) \leq \delta_K(a)
+\]
+
+Calculons cette dérivée. Posons $\tilde{s}(\lambda) = se^{\lambda a} = (s_1 e^{\lambda a_1}, \ldots, s_d e^{\lambda a_d})$.
+
+\[
+\frac{d}{d\lambda}\Big|_{\lambda=0} \log \hat{G}(\tilde{s}(\lambda)) = \sum_{i=1}^d \frac{\partial \log \hat{G}}{\partial s_i}(s) \cdot \frac{d\tilde{s}_i}{d\lambda}\Big|_{\lambda=0}
+\]
+
+Or $\frac{d\tilde{s}_i}{d\lambda}\Big|_{\lambda=0} = s_i a_i$.
+
+Donc :
+\[
+\sum_{i=1}^d \frac{1}{\hat{G}(s)} \frac{\partial \hat{G}}{\partial s_i}(s) \cdot s_i a_i \leq \delta_K(a)
+\]
+
+Soit :
+\[
+\frac{a^\top \Diag(s) \nabla_s \hat{G}(s)}{\hat{G}(s)} \leq \delta_K(a)
+\]
+
+D'où :
+\[
+a^\top \Diag(s) \nabla_s \hat{G}(s) \leq \delta_K(a) \hat{G}(s)
+\]
+
+Soit :
+\[
+\delta_K(a) \hat{G}(s) - a^\top \Diag(s) \nabla_s \hat{G}(s) \geq 0
+\]
+
+\subsubsection{(d) Conclusion}
+
+\begin{tcolorbox}[colback=green!5!white,colframe=green!75!black]
+$\inf_{a \in K^*}\{\delta_K(a)\hat{G}(s) - a^\top \Diag(s)\partial_s \hat{G}(s)\} \geq 0$
+\end{tcolorbox}
+
+%-----------------------------------------------------------------------------
+\subsection{Question 14}
+%-----------------------------------------------------------------------------
+
+\textbf{Énoncé :} Que peut-on dire de $\hat{G}(s)^{-1}\Diag(s)\frac{\partial \hat{G}}{\partial s}(s)$ pour $s \in (\R^*_+)^d$ ?
+
+\subsubsection{(c) Résolution détaillée}
+
+De la Question 13, pour tout $a \in K^*$ :
+\[
+a^\top \Diag(s) \nabla_s \hat{G}(s) \leq \delta_K(a) \hat{G}(s)
+\]
+
+Posons $\xi = \hat{G}(s)^{-1} \Diag(s) \nabla_s \hat{G}(s)$.
+
+L'inégalité devient :
+\[
+a^\top \xi \leq \delta_K(a) \quad \forall a \in K^*
+\]
+
+Or, d'après la Question 1 (implication réciproque admise) :
+\[
+\delta_K(a) - a^\top y \geq 0 \quad \forall a \in K^* \quad \Longrightarrow \quad y \in K
+\]
+
+Donc $\xi \in K$.
+
+\subsubsection{(d) Conclusion}
+
+\begin{tcolorbox}[colback=green!5!white,colframe=green!75!black]
+Le vecteur $\hat{G}(s)^{-1}\Diag(s)\partial_s \hat{G}(s)$ appartient à $K$.
+
+C'est une caractérisation du gradient de $\hat{G}$ en termes de la contrainte de portefeuille $K$.
+\end{tcolorbox}
+
+%-----------------------------------------------------------------------------
+\subsection{Question 15}
+%-----------------------------------------------------------------------------
+
+\textbf{Énoncé :} Sous l'hypothèse $\bar{p} \in C^{1,2}([0,T) \times \R^d) \cap C^0([0,T] \times \R^d)$, montrer que $\bar{p} \geq V$ sur $[0,T] \times \R^d$.
+
+\subsubsection{(a) Analyse du problème}
+
+On suppose désormais $\sigma$ constant et $V \in C^{1,2}([0,T) \times \R^d) \cap C^0([0,T] \times \R^d)$ solution de :
+\[
+\mathcal{L}V = 0 \text{ sur } [0,T) \times \R^d, \quad V(T, \cdot) = \hat{G}
+\]
+
+\subsubsection{(b) Outils du cours utilisés}
+
+\textbf{Théorème 9.4.8 (Chapitre 9 -- Comparaison) :} Comparaison entre sous-solution et sur-solution.
+
+\subsubsection{(c) Résolution détaillée}
+
+D'après la Question 10, $\bar{p}$ satisfait :
+\[
+\mathcal{L}\bar{p} \leq 0 \quad \text{sur } [0,T) \times \R^d
+\]
+
+Donc $\bar{p}$ est une \textbf{sur-solution} de $\mathcal{L}w = 0$.
+
+$V$ est une solution exacte de $\mathcal{L}V = 0$, donc en particulier une sous-solution.
+
+\textbf{Condition terminale :}
+\begin{itemize}
+    \item $\bar{p}(T^-, s) \geq \hat{G}(s)$ (Question 11)
+    \item $V(T, s) = \hat{G}(s)$
+\end{itemize}
+
+Donc $\bar{p}(T, \cdot) \geq V(T, \cdot)$.
+
+Par le \textbf{principe de comparaison} (Théorème 9.4.8) pour les solutions régulières :
+\[
+\bar{p} \geq V \quad \text{sur } [0,T] \times \R^d
+\]
+
+\subsubsection{(d) Conclusion}
+
+\begin{tcolorbox}[colback=green!5!white,colframe=green!75!black]
+$\bar{p} \geq V$ sur $[0,T] \times \R^d$ par principe de comparaison.
+\end{tcolorbox}
+
+%-----------------------------------------------------------------------------
+\subsection{Question 16}
+%-----------------------------------------------------------------------------
+
+\textbf{Énoncé :} Donner une expression de $V$ comme espérance d'une fonction du processus $S^{t,x}$.
+
+\subsubsection{(b) Outils du cours utilisés}
+
+\textbf{Théorème 6.3.3 (Représentation de Feynman-Kac, Chapitre 6) :}
+
+Si $v$ est solution de $\partial_t v + \mathcal{L}v = 0$ avec $v(T, \cdot) = g$, alors :
+\[
+v(t, x) = \E[g(X^{t,x}_T)]
+\]
+
+\subsubsection{(c) Résolution détaillée}
+
+$V$ satisfait $\mathcal{L}V = 0$ avec $V(T, \cdot) = \hat{G}$.
+
+Ici, le processus $S^{t,s}$ satisfait $dS_u = \Diag(S_u)\sigma dB_u$ (sans drift car $\sigma$ constant).
+
+Le générateur de $S$ est exactement $\mathcal{L}$.
+
+Par Feynman-Kac :
+\[
+\boxed{V(t, s) = \E\left[\hat{G}(S^{t,s}_T)\right]}
+\]
+
+\subsubsection{(d) Conclusion}
+
+\begin{tcolorbox}[colback=green!5!white,colframe=green!75!black]
+$V(t, s) = \E[\hat{G}(S^{t,s}_T)]$ par représentation de Feynman-Kac.
+\end{tcolorbox}
+
+%-----------------------------------------------------------------------------
+\subsection{Question 17}
+%-----------------------------------------------------------------------------
+
+\textbf{Énoncé :} Si $\partial_s \hat{G}$ est borné, calculer $\frac{\partial V}{\partial s}(t, s)$.
+
+\subsubsection{(c) Résolution détaillée}
+
+De $V(t, s) = \E[\hat{G}(S^{t,s}_T)]$, on peut dériver sous le signe espérance (car $\partial_s \hat{G}$ est borné).
+
+La dérivée de $S^{t,s}_T$ par rapport à $s$ : notons que $S^{t,s}_u$ dépend linéairement de $s$ (processus exponentiel).
+
+Plus précisément, $S^{t,s}_u = s \cdot \exp(...)$ composante par composante, donc :
+\[
+\frac{\partial S^{t,s}_u}{\partial s_i} = \mathbf{e}_i \cdot \frac{S^{t,s,i}_u}{s_i}
+\]
+
+En fait, $S^{t,s,i}_T = s_i \exp(\sigma_i (B^i_T - B^i_t) - \frac{1}{2}\sigma_i^2(T-t))$.
+
+Donc :
+\[
+\frac{\partial}{\partial s_i} S^{t,s}_T = \mathbf{e}_i \cdot \frac{S^{t,s,i}_T}{s_i}
+\]
+
+Par la règle de chaîne :
+\[
+\frac{\partial V}{\partial s_i}(t, s) = \E\left[\sum_j \frac{\partial \hat{G}}{\partial s_j}(S^{t,s}_T) \frac{\partial S^{t,s,j}_T}{\partial s_i}\right] = \E\left[\frac{\partial \hat{G}}{\partial s_i}(S^{t,s}_T) \cdot \frac{S^{t,s,i}_T}{s_i}\right]
+\]
+
+Sous forme vectorielle :
+\[
+\boxed{\frac{\partial V}{\partial s}(t, s) = \E\left[\Diag(s)^{-1}\Diag(S^{t,s}_T) \nabla_s \hat{G}(S^{t,s}_T)\right]}
+\]
+
+\subsubsection{(d) Conclusion}
+
+\begin{tcolorbox}[colback=green!5!white,colframe=green!75!black]
+$\partial_s V(t, s) = \E\left[\Diag(s)^{-1}\Diag(S^{t,s}_T) \partial_s \hat{G}(S^{t,s}_T)\right]$
+\end{tcolorbox}
+
+%-----------------------------------------------------------------------------
+\subsection{Question 18}
+%-----------------------------------------------------------------------------
+
+\textbf{Énoncé :} En déduire que $\inf_{a \in K^*}\{\delta_K(a)V(t,s) - a^\top \Diag(s)\partial_s V(t,s)\} \geq 0$.
+
+\subsubsection{(c) Résolution détaillée}
+
+De la Question 13, pour tout $s' \in (\R^*_+)^d$ :
+\[
+\delta_K(a)\hat{G}(s') - a^\top \Diag(s')\partial_s \hat{G}(s') \geq 0 \quad \forall a \in K^*
+\]
+
+Prenons $s' = S^{t,s}_T$ et l'espérance :
+\[
+\E\left[\delta_K(a)\hat{G}(S^{t,s}_T) - a^\top \Diag(S^{t,s}_T)\partial_s \hat{G}(S^{t,s}_T)\right] \geq 0
+\]
+
+Or :
+\begin{itemize}
+    \item $\E[\hat{G}(S^{t,s}_T)] = V(t, s)$ (Question 16)
+    \item $\E[\Diag(S^{t,s}_T)\partial_s \hat{G}(S^{t,s}_T)] = \Diag(s) \partial_s V(t, s)$ (Question 17)
+\end{itemize}
+
+Donc :
+\[
+\delta_K(a)V(t, s) - a^\top \Diag(s)\partial_s V(t, s) \geq 0 \quad \forall a \in K^*
+\]
+
+\subsubsection{(d) Conclusion}
+
+\begin{tcolorbox}[colback=green!5!white,colframe=green!75!black]
+$\inf_{a \in K^*}\{\delta_K(a)V(t,s) - a^\top \Diag(s)\partial_s V(t,s)\} \geq 0$
+\end{tcolorbox}
+
+%-----------------------------------------------------------------------------
+\subsection{Question 19}
+%-----------------------------------------------------------------------------
+
+\textbf{Énoncé :} Montrer que si $\int_t^T \left|\frac{\Diag(S^{t,x}_u)\partial_s V(u, S^{t,x}_u)}{V(u, S^{t,x}_u)}\right|^2 du < +\infty$ p.s., alors $V \geq v$.
+
+\subsubsection{(a) Analyse du problème}
+
+On veut montrer que la fonction $V$ domine le prix de super-réplication $v$.
+
+\subsubsection{(b) Outils du cours utilisés}
+
+\textbf{Théorème de vérification (Chapitre 8, Théorème 8.1.6).}
+
+\subsubsection{(c) Résolution détaillée}
+
+Posons $\pi^*_u = V(u, S^{t,s}_u)^{-1} \Diag(S^{t,s}_u) \partial_s V(u, S^{t,s}_u)$.
+
+D'après la Question 14 et 18, $\pi^* \in K$ p.s.
+
+\textbf{Étape 1 :} Considérons le processus de richesse $W^{t,w,s,\pi^*}$ avec $w = V(t,s)$.
+
+Par Itô, et en utilisant $\mathcal{L}V = 0$ :
+\[
+dV(u, S_u) = \partial_s V \cdot \Diag(S_u)\sigma dB_u = V \cdot (\pi^*)^\top \sigma dB_u
+\]
+
+Donc $V(u, S^{t,s}_u) = V(t,s) \mathcal{E}(\int_t^\cdot (\pi^*)^\top \sigma dB)_u = W^{t, V(t,s), s, \pi^*}_u$.
+
+\textbf{Étape 2 :} À l'instant $T$ :
+\[
+W^{t, V(t,s), s, \pi^*}_T = V(T, S^{t,s}_T) = \hat{G}(S^{t,s}_T) \geq G(S^{t,s}_T)
+\]
+(car $\hat{G} \geq G$ par définition de $\hat{G}$).
+
+\textbf{Étape 3 :} Donc $w = V(t,s)$ est admissible pour le problème de super-réplication, d'où $v(t,s) \leq V(t,s)$.
+
+\subsubsection{(d) Conclusion}
+
+\begin{tcolorbox}[colback=green!5!white,colframe=green!75!black]
+$V \geq v$ car $V(t,s)$ fournit une richesse initiale suffisante pour super-répliquer $G$.
+\end{tcolorbox}
+
+%-----------------------------------------------------------------------------
+\subsection{Question 20}
+%-----------------------------------------------------------------------------
+
+\textbf{Énoncé :} Conclure que dans ce cas $V = v = \bar{p}$.
+
+\subsubsection{(c) Résolution détaillée}
+
+On a établi :
+\begin{itemize}
+    \item $v \geq \bar{p}$ (Question 6)
+    \item $\bar{p} \geq V$ (Question 15)
+    \item $V \geq v$ (Question 19)
+\end{itemize}
+
+Donc :
+\[
+v \geq \bar{p} \geq V \geq v
+\]
+
+Ce qui implique l'égalité :
+\[
+\boxed{V = v = \bar{p}}
+\]
+
+\subsubsection{(d) Conclusion}
+
+\begin{tcolorbox}[colback=blue!5!white,colframe=blue!75!black,title=Conclusion Finale]
+Sous les hypothèses du problème (régularité de $\bar{p}$, bornitude de $\partial_s \hat{G}$, intégrabilité de $\pi^*$), on a l'égalité :
+\[
+V = v = \bar{p}
+\]
+
+\textbf{Interprétation :}
+\begin{itemize}
+    \item $v$ : prix de super-réplication sous contraintes de portefeuille $K$
+    \item $\bar{p}$ : borne duale obtenue par les contrôles $\nu \in \A^*$
+    \item $V$ : solution de l'EDP de Feynman-Kac avec condition terminale $\hat{G}$
+\end{itemize}
+
+Ces trois quantités coïncident, ce qui fournit une caractérisation complète du prix de super-réplication.
+\end{tcolorbox}
+
+\newpage
+%=============================================================================
+\section{FICHE RÉCAPITULATIVE EXAMEN}
+%=============================================================================
+
+\subsection{1️⃣ Astuces d'examen}
+
+\subsubsection{Transformations classiques}
+
+\begin{itemize}
+    \item \textbf{Homogénéité :} Chercher si $p(t,s,y) = y \cdot \bar{p}(t,s)$ pour simplifier les EDP
+    \item \textbf{Transformation de Girsanov :} Utile pour changer la dérive et analyser les limites
+    \item \textbf{Dualité :} Le dual du problème de super-réplication fait intervenir la fonction de support $\delta_K$
+    \item \textbf{Comparaison :} Identifier sur-solutions et sous-solutions pour utiliser le principe de comparaison
+\end{itemize}
+
+\subsubsection{Méthodes types}
+
+\begin{enumerate}
+    \item \textbf{Pour montrer qu'un processus est une sur-martingale :}
+    \begin{itemize}
+        \item Calculer $d(XY)$ avec Itô
+        \item Vérifier que le drift est $\leq 0$
+        \item Si positif : sur-martingale locale $\Rightarrow$ sur-martingale
+    \end{itemize}
+    
+    \item \textbf{Pour obtenir une inégalité du type $w \geq p$ :}
+    \begin{itemize}
+        \item Utiliser la propriété de sur-martingale
+        \item Prendre $\E[\cdot | \F_t]$ et exploiter $\E[Z_T | \F_t] \leq Z_t$
+    \end{itemize}
+    
+    \item \textbf{Pour dériver une EDP HJB :}
+    \begin{itemize}
+        \item Partir du DPP
+        \item Appliquer Itô sur $p(\theta, S_\theta, Y_\theta)$
+        \item Passer à la limite $\theta \to t$
+    \end{itemize}
+\end{enumerate}
+
+\subsubsection{Pièges fréquents}
+
+\begin{itemize}
+    \item \textbf{Martingale locale vs vraie martingale :} Toujours vérifier l'intégrabilité !
+    \item \textbf{Fonction de support :} $\delta_K$ est définie sur $K^*$, pas sur tout $\R^d$
+    \item \textbf{Homogénéité de $\delta_K$ :} $\delta_K(\lambda a) = \lambda \delta_K(a)$ pour $\lambda > 0$
+    \item \textbf{Condition terminale :} Bien distinguer $G$ et $\hat{G}$
+\end{itemize}
+
+\subsection{2️⃣ Définitions clés utilisées}
+
+\begin{tcolorbox}[colback=gray!5!white,colframe=gray!75!black]
+\textbf{Fonction strictement convexe (Déf. 1.2.7) :}
+$f(\lambda x + (1-\lambda)y) < \lambda f(x) + (1-\lambda)f(y)$ pour $x \neq y$, $\lambda \in (0,1)$
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!5!white,colframe=gray!75!black]
+\textbf{Point extrémal (Déf. 1.1.4) :}
+$x \in \ext(C)$ ssi $x \neq \lambda y + (1-\lambda)z$ pour $y \neq z \in C$, $\lambda \in (0,1)$
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!5!white,colframe=gray!75!black]
+\textbf{Fonction de support :}
+$\delta_K(x) = \sup_{y \in K} x^\top y$, \quad $K^* = \dom(\delta_K)$
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!5!white,colframe=gray!75!black]
+\textbf{Stratégie admissible :}
+$\A = \{\pi \text{ progressif}, \R^d\text{-valué} : \int_0^T |\sigma^\top(S_t)\pi_t|^2 dt < +\infty \ \prob\text{-p.s.}\}$
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!5!white,colframe=gray!75!black]
+\textbf{Prix de super-réplication :}
+$v(t,s) = \inf\{w : \exists \pi \in \A_K, W^{t,s,w,\pi}_T \geq G(S^{t,s}_T) \ \prob\text{-p.s.}\}$
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!5!white,colframe=gray!75!black]
+\textbf{Solution de viscosité (Déf. 9.2.2) :}
+$u$ sous-solution si pour tout $\varphi \in C^{1,2}$ tel que $u - \varphi$ atteint un max en $(t,x)$ :
+$F(t, x, \varphi, \partial_t\varphi, \nabla\varphi, \nabla^2\varphi) \leq 0$
+\end{tcolorbox}
+
+\subsection{3️⃣ Propositions \& Théorèmes utilisés}
+
+\begin{enumerate}
+    \item \textbf{Proposition 1.2.6 :} Maximiseur d'une fonction strictement convexe sur un convexe $\Rightarrow$ point extrémal
+    
+    \item \textbf{Corollaire 3.1.6 :} Fonction convexe avec intérieur de domaine non vide $\Rightarrow$ continue et localement lipschitzienne
+    
+    \item \textbf{Théorème 6.1.1 :} Existence et unicité forte pour les EDS avec coefficients Lipschitz
+    
+    \item \textbf{Théorème 6.3.3 (Feynman-Kac) :} $v(t,x) = \E[g(X^{t,x}_T)]$ si $\partial_t v + \mathcal{L}v = 0$, $v(T,\cdot) = g$
+    
+    \item \textbf{Théorème 7.2.4 (DPP) :} $v(t,x) = \sup_\alpha \E[v(\theta, X^{t,x,\alpha}_\theta) + \int_t^\theta f ds]$
+    
+    \item \textbf{Théorème 7.3.5 :} $v \in C^{1,2} \Rightarrow v$ solution de HJB
+    
+    \item \textbf{Théorème 8.1.6 (Vérification) :} Si $\varphi$ solution régulière de HJB et $\hat{\alpha}$ atteint le sup, alors $\varphi = v$
+    
+    \item \textbf{Théorème 9.4.8 (Comparaison) :} Sous-solution $U \leq$ sur-solution $V$ si $U(T) \leq V(T)$
+\end{enumerate}
+
+\subsection{4️⃣ Schémas mentaux}
+
+\begin{tcolorbox}[colback=yellow!5!white,colframe=orange!75!black,title=Si on me donne... Je pense à...]
+
+\textbf{Produit de deux processus à analyser :}
+$\Rightarrow$ Formule d'Itô pour $d(XY) = X dY + Y dX + d\langle X, Y \rangle$
+
+\textbf{Montrer qu'un prix initial est suffisant :}
+$\Rightarrow$ Construire une sur-martingale et utiliser $\E[Z_T | \F_0] \leq Z_0$
+
+\textbf{Fonction de support $\delta_K$ :}
+$\Rightarrow$ Dualité, $\delta_K(a) \geq a^\top y$ pour $y \in K$
+
+\textbf{Processus avec drift négatif :}
+$\Rightarrow$ Sur-martingale locale, si $\geq 0$ alors vraie sur-martingale (Fatou)
+
+\textbf{EDP avec sup sur un cône :}
+$\Rightarrow$ Homogénéité, contrainte par cas $a = 0$ et $a \neq 0$
+
+\textbf{Condition au bord en $T$ :}
+$\Rightarrow$ Girsanov avec contrôle singulier $\nu \sim 1/(T-t)$
+
+\textbf{Montrer $V = v$ :}
+$\Rightarrow$ Encadrement par dualité et vérification
+
+\textbf{Maximiseur d'une fonction convexe sur compact :}
+$\Rightarrow$ Point extrémal (Prop. 1.2.6)
+
+\end{tcolorbox}
+
+\vspace{1cm}
+
+\begin{center}
+\rule{0.8\textwidth}{0.4pt}
+
+\textbf{Fin de la correction}
+
+\rule{0.8\textwidth}{0.4pt}
+\end{center}
+
+\end{document}
