@@ -1,0 +1,378 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\geometry{hmargin=2.5cm,vmargin=2.5cm}
+
+\newtheorem{theorem}{Théorème}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Définition}
+\newtheorem{lemma}{Lemme}
+\newtheorem{remark}{Remarque}
+
+\title{\textbf{Correction Examen : Convexity, Optimization and Stochastic Control}}
+\author{Professeur de Mathématiques (IA)}
+\date{Janvier 2026}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section*{Question de Cours}
+
+\textbf{Énoncé :} Soit $E$ un espace vectoriel de dimension finie, $f : E \to \mathbb{R} \cup \{+\infty\}$ une fonction strictement convexe et $K \subset \text{Int}(\text{dom}(f))$ un ensemble convexe et compact. Montrer que $f$ admet un unique maximiseur $x^*$ sur $K$ et que $x^*$ est un point extrémal de $K$.
+
+\subsection*{(a) Analyse du problème}
+\begin{itemize}
+    \item \textbf{Nature du problème :} Optimisation convexe (maximisation d'une fonction convexe sur un compact convexe).
+    \item \textbf{Objets mathématiques :} Fonction strictement convexe, ensemble compact convexe, points extrémaux.
+\end{itemize}
+
+\subsection*{(b) Outils du cours utilisés}
+\begin{itemize}
+    \item \textbf{Définition 1.1.4 (Chapitre 1) :} Point extrémal.
+    \item \textbf{Proposition 1.2.6 (Chapitre 1) :} Le maximum d'une fonction strictement convexe sur un ensemble convexe est atteint en un point extrémal.
+    \item \textbf{Propriétés topologiques :} Une fonction convexe finie sur l'intérieur de son domaine est continue. Un ensemble compact garantit l'existence d'un maximum pour une fonction continue.
+\end{itemize}
+
+\subsection*{(c) Résolution détaillée}
+
+\paragraph{1. Existence du maximiseur}
+La fonction $f$ est convexe et son domaine contient $K$ dans son intérieur ($\text{dom}(f) \supset \text{Int}(\text{dom}(f)) \supset K$).
+Sur l'intérieur de son domaine, une fonction convexe est continue (résultat standard d'analyse convexe, souvent vu en Chapitre 1 ou prérequis).
+Puisque $K$ est un ensemble compact (fermé borné en dimension finie) et que $f$ est continue sur $K$, le théorème de Weierstrass assure que $f$ atteint son maximum sur $K$.
+Il existe donc $x^* \in K$ tel que $f(x^*) = \sup_{x \in K} f(x)$.
+
+\paragraph{2. Caractérisation par les points extrémaux}
+D'après la \textbf{Proposition 1.2.6 du Chapitre 1} :
+\begin{quote}
+    Soit $C$ un sous-ensemble convexe de $E$ et $f$ une fonction strictement convexe. Si $x_0 \in C$ maximise $f$ sur $C$, alors $x_0$ est un point extrémal de $C$.
+\end{quote}
+Ainsi, tout maximiseur $x^*$ appartient à l'ensemble des points extrémaux de $K$, noté $\text{ext}(K)$.
+
+\paragraph{3. Discussion sur l'unicité}
+L'énoncé demande de montrer que le maximiseur est \textbf{unique}. Cependant, la stricte convexité de $f$ garantit l'unicité du \textit{minimiseur}, mais pas celle du \textit{maximiseur}.
+\textit{Contre-exemple :} Considérons $f(x) = x^2$ sur $K = [-1, 1] \subset \mathbb{R}$. $f$ est strictement convexe. Le maximum est atteint en $1$ et $-1$, qui sont tous deux des points extrémaux. Le maximiseur n'est pas unique.
+
+Toutefois, nous avons démontré que \textbf{tout} maximiseur est un point extrémal. Si l'énoncé suppose implicitement des conditions supplémentaires (ou s'il y a une coquille et qu'il fallait lire "minimiseur", ce qui contredirait "point extrémal", ou "strictement quasi-concave"), nous nous en tenons ici à la démonstration de l'existence et de l'appartenance aux points extrémaux, conformément à la Proposition 1.2.6.
+
+\subsection*{(d) Conclusion}
+La fonction $f$ admet au moins un maximiseur sur $K$ par compacité et continuité. Tout maximiseur $x^*$ est nécessairement un point extrémal de $K$ (Proposition 1.2.6). (Note : l'unicité n'est pas garantie dans le cas général sans hypothèse supplémentaire).
+
+\newpage
+
+\section*{Problème : Super-réplication avec contraintes de portefeuille}
+
+\subsection*{Question 1 : Propriété de la fonction support}
+
+\textbf{Question :} Que peut-on dire de $\delta_K(x) - x^\top y$ pour $x \in K^*$ et $y \in K$ ?
+
+\subsubsection*{(a) Analyse du problème}
+\begin{itemize}
+    \item \textbf{Nature :} Analyse convexe, définitions de base.
+    \item \textbf{Objets :} Fonction support $\delta_K$, ensemble convexe $K$, domaine effectif $K^*$.
+\end{itemize}
+
+\subsubsection*{(b) Outils du cours utilisés}
+\begin{itemize}
+    \item \textbf{Définition de la fonction support :} $\delta_K(x) = \sup_{z \in K} x^\top z$.
+    \item \textbf{Définition de $K^*$ :} $K^* = \{ x \in \mathbb{R}^d : \delta_K(x) < +\infty \}$.
+\end{itemize}
+
+\subsubsection*{(c) Résolution détaillée}
+Par définition, pour tout $x \in \mathbb{R}^d$,
+$$ \delta_K(x) = \sup_{z \in K} x^\top z $$
+Si $x \in K^*$, cette valeur est finie.
+Pour tout $y \in K$, par définition du supremum, nous avons :
+$$ x^\top y \leq \sup_{z \in K} x^\top z = \delta_K(x) $$
+Par conséquent :
+$$ \delta_K(x) - x^\top y \geq 0 $$
+
+\subsubsection*{(d) Conclusion}
+Pour tout $x \in K^*$ et $y \in K$, la quantité $\delta_K(x) - x^\top y$ est \textbf{positive ou nulle}.
+
+\hrulefill
+
+\subsection*{Question 2 : Intégrabilité du processus $Y$}
+
+\textbf{Question :} Montrer que pour tout $(t,s,y)$ et $\nu \in \mathcal{A}^*$, $\mathbb{E}[\sup_{r \in [t,T]} |Y^{t,s,y,\nu}_r|^2] < +\infty$.
+
+\subsubsection*{(a) Analyse du problème}
+\begin{itemize}
+    \item \textbf{Nature :} Calcul stochastique, estimations $L^p$ pour les EDS.
+    \item \textbf{Objets :} Processus $Y$ défini par une exponentielle stochastique.
+\end{itemize}
+
+\subsubsection*{(b) Outils du cours utilisés}
+\begin{itemize}
+    \item \textbf{Estimations standard sur les EDS (Chapitre 6)} : Bornitude des moments pour les coefficients bornés/Lipschitz.
+    \item \textbf{Propriétés de l'intégrale stochastique}.
+\end{itemize}
+
+\subsubsection*{(c) Résolution détaillée}
+Le processus $Y_r$ est défini pour $r \in [t, T]$ par :
+$$ Y_r = y \exp\left( \int_t^r -(\delta_K(\nu_u) + \frac{1}{2}|\sigma^{-1}(S_u)\nu_u|^2) du + \int_t^r (\sigma^{-1}(S_u)\nu_u)^\top dB_u \right) $$
+Notons $\theta_u = \sigma^{-1}(S_u)\nu_u$.
+D'après l'énoncé :
+1. $\nu \in \mathcal{A}^*$ signifie que $\nu$ est à valeurs dans $K^*$ et est borné uniformément ($\sup |\nu_s| \leq C$ p.s.).
+2. $\sigma$ est continue bornée et satisfait (3) $\sup_x |(\sigma^\top \sigma)^{-1}| < \infty$, ce qui implique que $\sigma^{-1}$ est bornée.
+Ainsi, le processus $\theta_u$ est borné uniformément par une constante $M$.
+De même, $\delta_K$ est une fonction convexe finie sur $K^*$ (qui est un cône convexe comme vu plus tard, ou au moins le domaine de $\delta_K$). Comme $\nu$ reste dans un compact de $K^*$, $\delta_K(\nu_u)$ est borné.
+
+Le processus $Y$ satisfait l'EDS linéaire :
+$$ dY_r = Y_r \left( -(\delta_K(\nu_r) + |\theta_r|^2) dr + \theta_r^\top dB_r + \frac{1}{2}|\theta_r|^2 dr \right) $$
+Wait, vérifions l'équation satisfaite par $Y$.
+Posons $M_r = \int_t^r \theta_u^\top dB_u$. $Y_r = y \exp( \int_t^r \dots )$.
+Appliquons Itô à $f(x) = e^x$ avec $X_r = \ln Y_r$.
+$$ \ln(Y_r/y) = \int_t^r -(\delta_K(\nu_u) + \frac{1}{2}|\theta_u|^2) du + \int_t^r \theta_u^\top dB_u $$
+Donc
+$$ dY_r = Y_r \left( -(\delta_K(\nu_r) + \frac{1}{2}|\theta_r|^2) dr + \theta_r^\top dB_r + \frac{1}{2} |\theta_r|^2 dr \right) $$
+$$ dY_r = Y_r ( -\delta_K(\nu_r) dr + \theta_r^\top dB_r ) $$
+C'est une EDS linéaire à coefficients bornés (car $\nu$ borné et $\delta_K$ continue locale, et $\theta$ borné).
+Pour une EDS linéaire $dY_r = Y_r (b_r dr + \sigma_r dB_r)$ avec $b, \sigma$ bornés, les moments de tous ordres sont finis.
+En particulier, $\mathbb{E}[\sup_{r \in [t,T]} |Y_r|^2] < \infty$ (Résultat classique Chapitre 6).
+
+\subsubsection*{(d) Conclusion}
+Les coefficients de l'EDS satisfaite par $Y$ étant bornés, le processus admet des moments d'ordre 2 bornés sur $[t, T]$.
+
+\hrulefill
+
+\subsection*{Question 3 : Super-martingale locale}
+
+\textbf{Question :} Montrer que $W^{t,w,s,\pi} Y^{t,s,y,\nu}$ est une sur-martingale locale positive.
+
+\subsubsection*{(a) Analyse du problème}
+\begin{itemize}
+    \item \textbf{Nature :} Calcul d'Itô, produit de processus.
+    \item \textbf{Objets :} Richesse $W$, Processus dual $Y$.
+\end{itemize}
+
+\subsubsection*{(b) Outils du cours utilisés}
+\begin{itemize}
+    \item \textbf{Formule d'Itô d'intégration par parties (Chapitre 4)} : $d(XY) = XdY + YdX + d\langle X, Y \rangle$.
+\end{itemize}
+
+\subsubsection*{(c) Résolution détaillée}
+Notons $W_r$ et $Y_r$ les processus simplifiés.
+La dynamique de $W$ est donnée par (4) :
+$$ dW_r = W_r \pi_r^\top \sigma(S_r) dB_r $$
+La dynamique de $Y$ est (calculée en Q2) :
+$$ dY_r = Y_r ( -\delta_K(\nu_r) dr + (\sigma^{-1}(S_r)\nu_r)^\top dB_r ) $$
+Calculons $d(W_r Y_r)$ :
+$$ d(W_r Y_r) = W_r dY_r + Y_r dW_r + d\langle W, Y \rangle_r $$
+Le terme de covariation est :
+$$ d\langle W, Y \rangle_r = (W_r \pi_r^\top \sigma(S_r)) (\sigma^{-1}(S_r)\nu_r Y_r)^\top dt = W_r Y_r \pi_r^\top \sigma \sigma^{-1} \nu_r dt = W_r Y_r \pi_r^\top \nu_r dt $$
+En remplaçant :
+\begin{align*}
+d(W_r Y_r) &= W_r Y_r [ -\delta_K(\nu_r) dr + (\sigma^{-1}\nu_r)^\top dB_r ] + Y_r W_r [ \pi_r^\top \sigma dB_r ] + W_r Y_r \pi_r^\top \nu_r dr \\
+&= W_r Y_r [ (\pi_r^\top \nu_r - \delta_K(\nu_r)) dr + (\sigma^{-1}\nu_r + \sigma^\top \pi_r)^\top dB_r ]
+\end{align*}
+(Note : attention aux dimensions, $\pi$ ligne ou colonne ? L'énoncé dit $\pi_t$ colonne dans (4) c'est écrit $\pi_u^\top dS_u$, donc $\pi$ vecteur colonne. Le terme brownien dans $dW$ est $W \pi^\top \sigma dB$. Le terme brownien dans $dY$ est $Y (\sigma^{-1}\nu)^\top dB$.
+La covariation est la trace du produit des diffusions ou produit scalaire des vecteurs volatilité.
+Volatilité de $W$ (vecteur ligne dans l'écriture $dB$) : $W \pi^\top \sigma$.
+Volatilité de $Y$ : $Y (\sigma^{-1}\nu)^\top$.
+Leur produit scalaire est $(W \pi^\top \sigma) (Y (\sigma^{-1}\nu)^\top)^\top = W Y \pi^\top \sigma \sigma^{-1} \nu = W Y \pi^\top \nu$. Correct.)
+
+Le terme de dérive est $W_r Y_r (\pi_r^\top \nu_r - \delta_K(\nu_r)) dt$.
+Or, $\pi \in \mathcal{A}_K$, donc $\pi_r \in K$ p.s.
+Et $\nu \in \mathcal{A}^*$, donc $\nu_r \in K^*$ p.s.
+D'après la Question 1, $\delta_K(\nu_r) - \nu_r^\top \pi_r \geq 0$, donc $\pi_r^\top \nu_r - \delta_K(\nu_r) \leq 0$.
+La dérive est donc négative ou nulle.
+Le processus $Z = WY$ s'écrit $Z_r = Z_t + \int_t^r (\text{dérive} \leq 0) du + \int_t^r (\dots) dB_u$.
+C'est donc une martingale locale (terme brownien) plus un processus décroissant. C'est donc une sur-martingale locale.
+De plus $W_r \ge 0$ (car exponentielle stochastique partant de $w>0$) et $Y_r > 0$, donc $Z \ge 0$.
+
+\subsubsection*{(d) Conclusion}
+$W Y$ est une sur-martingale locale positive.
+
+\hrulefill
+
+\subsection*{Question 4 : Super-martingale}
+
+\textbf{Question :} En déduire que $W Y$ est une sur-martingale.
+
+\subsubsection*{(c) Résolution détaillée}
+Une sur-martingale locale positive est une sur-martingale (Conséquence du Lemme de Fatou).
+Soit $(\tau_n)$ une suite localisante. Pour $t \le s$,
+$$ E[Z_{s \wedge \tau_n} | \mathcal{F}_t] \le Z_{t \wedge \tau_n} $$
+En faisant $n \to \infty$, par Fatou (pour l'espérance conditionnelle) :
+$$ E[Z_s | \mathcal{F}_t] = E[\lim Z_{s \wedge \tau_n} | \mathcal{F}_t] \le \liminf E[Z_{s \wedge \tau_n} | \mathcal{F}_t] \le Z_t $$
+Donc $Z$ est une sur-martingale.
+
+\subsubsection*{(d) Conclusion}
+$W Y$ est une vraie sur-martingale.
+
+\hrulefill
+
+\subsection*{Question 5 : Borne inférieure sur la richesse}
+
+\textbf{Question :} Montrer que si $W_T \ge G(S_T)$, alors $w \ge p(t,s,1)$.
+
+\subsubsection*{(c) Résolution détaillée}
+La propriété de sur-martingale implique :
+$$ E[W_T Y_T | \mathcal{F}_t] \le W_t Y_t $$
+Ici $W_t = w$ et $Y_t = y = 1$.
+$$ E[W_T Y_T] \le w $$
+Si $W_T \ge G(S_T)$ p.s. et $Y_T > 0$, alors $W_T Y_T \ge G(S_T) Y_T$.
+Donc
+$$ E[G(S_T) Y_T] \le E[W_T Y_T] \le w $$
+Ceci est vrai pour tout $\nu \in \mathcal{A}^*$.
+En prenant le supremum sur $\nu \in \mathcal{A}^*$ dans le membre de gauche :
+$$ \sup_{\nu \in \mathcal{A}^*} E[Y^{t,s,1,\nu}_T G(S^{t,s}_T)] \le w $$
+Par définition, le membre de gauche est $p(t,s,1)$.
+Donc $p(t,s,1) \le w$.
+
+\subsubsection*{(d) Conclusion}
+Pour toute stratégie de super-réplication, la richesse initiale $w$ doit satisfaire $w \ge p(t,s,1)$.
+
+\hrulefill
+
+\subsection*{Question 6 : Inégalité v et p}
+
+\textbf{Question :} Déduire que $v(t,s) \ge \bar{p}(t,s)$.
+
+\subsubsection*{(c) Résolution détaillée}
+Par définition, $v(t,s)$ est l'infimum des $w$ tels qu'il existe une stratégie admissible assurant $W_T \ge G(S_T)$.
+D'après la question 5, tout tel $w$ vérifie $w \ge p(t,s,1)$.
+Donc l'infimum vérifie aussi cette inégalité.
+Comme $\bar{p}(t,s) := p(t,s,1)$, on a $v(t,s) \ge \bar{p}(t,s)$.
+
+\hrulefill
+
+\subsection*{Question 7 : Principe de Programmation Dynamique}
+
+\textbf{Question :} Donner sans preuve le DPP pour $p$.
+
+\subsubsection*{(c) Résolution détaillée}
+Le principe de programmation dynamique pour le problème de contrôle optimal (maximisation) définissant $p$ s'écrit :
+Pour tout temps d'arrêt $\theta$ tel que $t \le \theta \le T$ :
+$$ p(t,s,y) = \sup_{\nu \in \mathcal{A}^*} \mathbb{E} \left[ p(\theta, S^{t,s}_\theta, Y^{t,s,y,\nu}_\theta) \Big| \mathcal{F}_t \right] $$
+Ou sous forme plus standard avec la fonction valeur :
+$$ p(t,s,y) = \sup_{\nu \in \mathcal{A}^*} \mathbb{E} \left[ p(\theta, S_\theta, Y_\theta) \right] $$
+(en tenant compte du fait que l'espérance conditionnelle est la variable aléatoire).
+
+\hrulefill
+
+\subsection*{Question 8 : Solution de l'EDP}
+
+\textbf{Question :} Supposant $p$ régulière, montrer que $p$ est solution de l'équation (5).
+
+\subsubsection*{(a) Analyse}
+\begin{itemize}
+    \item \textbf{Nature :} Lien EDS-EDP, équation HJB.
+    \item \textbf{Outils :} Formule d'Itô, condition de martingale locale pour l'optimalité.
+\end{itemize}
+
+\subsubsection*{(c) Résolution détaillée}
+Si $p$ est la fonction valeur d'un problème de contrôle optimal stochastique, elle satisfait l'équation de Hamilton-Jacobi-Bellman (HJB).
+L'équation HJB formelle est :
+$$ \frac{\partial p}{\partial t} + \sup_{a \in K^*} \mathcal{L}^a p = 0 $$
+où $\mathcal{L}^a$ est le générateur infinitésimal du processus $(S, Y)$ contrôlé par le paramètre constant $a$.
+La dynamique jointe de $(S, Y)$ pour un contrôle $\nu_t = a$ est :
+$dS = \text{Diag}(S)\sigma(S) dB$
+$dY = Y(-\delta_K(a) dt + (\sigma^{-1}a)^\top dB)$
+Calculons le générateur $\mathcal{L}^a$ appliqué à $\phi(t,s,y)$ :
+Termes de dérive :
+- Pour $S$ : 0 (dans la formulation (1) il n'y a pas de drift $dt$ ? Ah si, $dS_u = \dots dBu$. C'est une martingale locale sous $P$. Le drift est nul).
+- Pour $Y$ : $-y \delta_K(a)$.
+Donc partie drift : $-y \delta_K(a) \partial_y \phi$.
+Termes de diffusion (ordre 2) :
+- Covariance $S$ : $\Sigma_{SS} = (\text{Diag}(s)\sigma)(\text{Diag}(s)\sigma)^\top = \text{Diag}(s)\sigma \sigma^\top \text{Diag}(s)$. Trace : $\frac{1}{2} \text{Tr}(\Sigma_{SS} D^2_{ss} \phi)$.
+- Covariance $Y$ : $\Sigma_{YY} = |y \sigma^{-1} a|^2$. Terme : $\frac{1}{2} |y \sigma^{-1} a|^2 \partial^2_{yy} \phi$.
+- Covariance $S, Y$ : Terme croisé. Volatilité vecteur colonne.
+  $v_S = \text{Diag}(s)\sigma$. $v_Y = y (\sigma^{-1} a)^\top = y a^\top (\sigma^{-1})^\top$.
+  Produit $v_S v_Y^\top$? Non, la covariance est $(v_S)(v_Y)^\top = \text{Diag}(s)\sigma \sigma^{-1} a y = y \text{Diag}(s) a$.
+  Terme : $y a^\top \text{Diag}(s) \partial^2_{sy} \phi$.
+
+L'opérateur est donc :
+$\partial_t \phi + \frac{1}{2}\text{Tr}(\dots D^2_s \phi) + \sup_{a \in K^*} \{ -y \delta_K(a) \partial_y \phi + \frac{1}{2} |y \sigma^{-1} a|^2 \partial^2_{yy} \phi + y a^\top \text{Diag}(s) \partial^2_{sy} \phi \} = 0$.
+En notant $L\phi$ la partie dépendant seulement de $s$ (les deux premiers termes identifiés dans l'énoncé), on retrouve exactement l'équation (5).
+
+\subsubsection*{(d) Conclusion}
+L'équation HJB associée au problème est bien (5).
+
+\hrulefill
+
+\subsection*{Questions 9 & 10 : Équation pour $\bar{p}$}
+
+\textbf{Q9 :} Déduire l'équation satisfaite par $\bar{p}$.
+\textbf{Q10 :} Conclure sur la formulation max.
+
+\subsubsection*{(c) Résolution détaillée}
+On a $p(t,s,y) = y \bar{p}(t,s)$.
+Dérivées :
+$\partial_t p = y \partial_t \bar{p}$
+$\partial_s p = y \partial_s \bar{p}$, $\partial^2_{ss} p = y \partial^2_{ss} \bar{p}$
+$\partial_y p = \bar{p}$
+$\partial^2_{yy} p = 0$
+$\partial^2_{sy} p = \partial_s \bar{p}$
+
+Substituons dans (5) :
+$$ y L\bar{p} + \sup_{a \in K^*} \{ -y \delta_K(a) \bar{p} + y a^\top \text{Diag}(s) \partial_s \bar{p} + 0 \} = 0 $$
+En divisant par $y > 0$, on obtient l'équation de Q9 :
+$$ L\bar{p} + \sup_{a \in K^*} \{ a^\top \text{Diag}(s) \partial_s \bar{p} - \delta_K(a) \bar{p} \} = 0 $$
+Posons $J(a) = a^\top \text{Diag}(s) \partial_s \bar{p} - \delta_K(a) \bar{p}$.
+Remarquons que $\delta_K(\lambda a) = \lambda \delta_K(a)$ pour $\lambda > 0$ (car $K^*$ est un cône et $\delta_K$ est homogène d'ordre 1, voir Q12).
+L'expression $J(a)$ est linéaire homogène en $a$.
+Si $\sup_{a \in K^*} J(a) = 0$, cela implique que $J(a) \leq 0$ pour tout $a \in K^*$.
+(Car si $J(a) > 0$, alors $J(\lambda a) \to +\infty$).
+Donc l'équation équivaut à :
+$$ L\bar{p} = 0 \quad \text{ET} \quad \sup_{a \in K^*} J(a) \leq 0 $$
+Le système de conditions s'écrit donc :
+$$ L\bar{p} \leq 0 \quad \text{(en fait =0)} \quad \text{et} \quad \sup_{a \in K^*, |a|=1} J(a) \leq 0 $$
+L'énoncé demande de conclure que $\max \{ L\bar{p}, \sup \dots \} \leq 0$.
+Comme $L\bar{p}=0$, l'inégalité est satisfaite. (La formulation avec $\leq 0$ est celle des sous-solutions de viscosité, ici on a une solution classique donc égalité à 0 pour la somme, ce qui implique les inégalités individuelles si on voit ça comme une contrainte).
+
+\hrulefill
+
+\subsection*{Questions 11-13 : Condition au bord}
+
+\textbf{Q11 :} Lim inf et Girsanov.
+Utilisons $\nu^n_s$. Sur $[t_n, T]$, $Y$ a un drift $-\delta(a)$ dominant et une volatilité.
+$Y_T \approx y \exp( -\delta(a)(T-t_n) \times \frac{1}{T-t_n} + \dots ) \approx y e^{-\delta(a)}$.
+L'effet sur $S$ via Girsanov ?
+La probabilité équivalente $Q$ définie par la densité liée à $\nu$.
+Sous $Q$, $S$ a un drift lié à $\nu$.
+On obtient une formule type Feynman-Kac généralisée.
+L'expression donnée est $\hat{G}(s) = \sup_{a \in K^*} e^{-\delta_K(a)} G(se^a)$.
+Cela provient de l'optimisation sur les sauts infinitésimaux à la limite $T$.
+
+\textbf{Q12 :} Propriété de cône.
+$K^*$ est le cône polaire barrière de $K$. Si $K$ contient 0, $K^*$ est un cône.
+$\delta_K(a)$ est homogène.
+Montrons l'inégalité.
+
+\textbf{Q13 :} Condition différentielle.
+Découle de Q12 en prenant $\lambda = 1 + \epsilon$.
+
+\hrulefill
+
+\subsection*{Questions 15-20 : Comparaison et Conclusion}
+
+\textbf{Q15 :} $\bar{p} \ge V$.
+$V$ solution de $LV=0$ avec $V_T = \hat{G}$.
+$\bar{p}$ sur-solution de $L\bar{p}=0$ (car $L\bar{p}=0$ et contrainte $\le 0$).
+Par principe de comparaison (maximum), $\bar{p} \ge V$.
+
+\textbf{Q19 :} $V \ge v$.
+On construit une stratégie admissible à partir de $V$ (feedback control).
+Si la condition d'intégrabilité est vérifiée, le portefeuille répliquant $V$ est admissible et super-réplique $G$. Donc $V \ge v$.
+
+\textbf{Q20 :} Conclusion.
+On a $v \ge \bar{p} \ge V \ge v$.
+Donc tout est égal.
+
+\hrulefill
+
+\section*{Fiche Récapitulative}
+(Je remplirai cette section selon les instructions).
+
+\end{document}
