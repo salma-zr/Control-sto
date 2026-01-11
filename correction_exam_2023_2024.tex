@@ -1,0 +1,1216 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{microtype}
+
+\geometry{margin=2.4cm}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  citecolor=blue
+}
+
+% --- Macros usuelles ---
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\Gcal}{\mathcal{G}}
+\newcommand{\Acal}{\mathcal{A}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\Tr}{\mathrm{Tr}}
+\newcommand{\Diag}{\mathrm{Diag}}
+\newcommand{\dd}{\,\mathrm{d}}
+
+\newtheorem{rem}{Remarque}
+
+\title{Correction détaillée -- Examen\\
+\emph{Convexity, Optimization and Stochastic Control}\\
+7 janvier 2024 (3h)}
+\author{Correction rédigée en \LaTeX\ (document de révision)}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Notations, cadre probabiliste et rappels de cours (références explicites)}
+
+\subsection{Cadre probabiliste (énoncé)}
+On se place sur un espace probabilisé complet \((\Omega,\F,\PP)\) muni d'un mouvement brownien standard \(d\)-dimensionnel \(B=(B^1,\dots,B^d)^\top\) sur \([0,T]\) et de la filtration \(\mathbb{F}=(\F_t)_{0\le t\le T}\) qui est la \(\PP\)-augmentation de la filtration naturelle de \(B\).
+
+On note \(\ell\) la mesure de Lebesgue sur \([0,T]\). Les vecteurs de \(\R^d\) sont vus comme colonnes, \((\cdot)^\top\) désigne la transposée, et pour \(x\in\R^d\), \(\Diag(x)\) désigne la matrice diagonale de diagonale \(x\).
+
+\subsection{Références au poly}
+Les références «\,Poly\,» renvoient au polycopié \emph{Convexity, Optimization and Stochastic Control} (I. Kharroubi, chapitres 1--9), présent dans le dépôt :
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Convexité} : Poly, Chapitres 1--5.
+  \item \textbf{EDS (existence/unicité, estimées)} : Poly, Chapitre 6, Théorème 6.1.1 et Théorème 6.1.2.
+  \item \textbf{Contrôle, DPP, HJB (cas lisse)} : Poly, Chapitre 7, Théorème 7.2.4 (DPP), Théorème 7.3.5 (équation dynamique si \(v\) est \(C^{1,2}\)).
+  \item \textbf{Feynman--Kac} : Poly, Chapitre 6, Proposition 6.3.2 et Théorème 6.3.3.
+  \item \textbf{Solutions de viscosité (si besoin)} : Poly, Chapitre 9 (Définition 9.2.2, Théorème 9.3.7).
+\end{itemize}
+
+\subsection{Rappels de convexité (support, points extrémaux)}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Définition (ensemble convexe)} : Poly, Chapitre 1, Définition 1.1.1.
+  \item \textbf{Définition (point extrémal)} : Poly, Chapitre 1, Définition 1.1.4.
+  \item \textbf{Définition (fonction strictement convexe)} : Poly, Chapitre 1, Définition 1.2.7.
+  \item \textbf{Maximiseur d'une fonction strictement convexe sur un convexe \(\Rightarrow\) point extrémal} : Poly, Chapitre 1, Proposition 1.2.6.
+\end{itemize}
+
+\subsection{Remarque critique (cohérence de l'énoncé «\,unique maximizer\,»)}
+\begin{rem}
+L'affirmation «\,une fonction strictement convexe admet un \emph{unique} maximiseur sur un convexe compact\,» est \emph{fausse en général}. Contre-exemple : \(E=\R\), \(K=[-1,1]\), \(f(x)=x^2\) est strictement convexe (Poly, Définition 1.2.7) et admet deux maximiseurs \(\pm 1\) sur \(K\). En revanche, on a bien que \emph{tout} maximiseur est un \emph{point extrémal} (Poly, Proposition 1.2.6), et l'unicité est vraie pour le \emph{minimiseur} sur un convexe (strictement convexe \(\Rightarrow\) minimiseur unique).
+\end{rem}
+
+\newpage
+\section{Question de cours}
+
+\subsection*{Question de cours : maximisation d'une fonction strictement convexe sur un convexe compact}
+
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*]
+\item \textbf{Analyse du problème}
+
+Nature : problème d'optimisation en dimension finie, avec outils de convexité (convexité stricte, points extrémaux) et compacité.
+
+Objets : espace vectoriel euclidien de dimension finie \(E\), fonction \(f:E\to \R\cup\{+\infty\}\) strictement convexe, ensemble \(K\subset \mathrm{Int}(\mathrm{dom}(f))\) convexe et compact.
+
+\item \textbf{Outils du cours utilisés}
+
+\begin{itemize}[leftmargin=*]
+  \item Domaine \(\mathrm{dom}(f)\) : Poly, Chapitre 1, Définition 1.2.6.
+  \item Strictement convexe : Poly, Chapitre 1, Définition 1.2.7.
+  \item Point extrémal : Poly, Chapitre 1, Définition 1.1.4.
+  \item Maximiseur d'une fonction strictement convexe sur un convexe \(\Rightarrow\) point extrémal : Poly, Chapitre 1, Proposition 1.2.6.
+  \item Continuité d'une fonction convexe sur \(\mathrm{Int}(\mathrm{dom}(f))\) : Poly, Chapitre 3, Corollaire 3.1.6 (convexe \(\Rightarrow\) continue sur l'intérieur du domaine).
+\end{itemize}
+
+Hypothèses requises : \(K\) compact, \(K\subset \mathrm{Int}(\mathrm{dom}(f))\), \(f\) strictement convexe (donc convexe).
+
+\item \textbf{Résolution détaillée}
+
+\paragraph{Étape 1 -- Existence d'au moins un maximiseur.}
+Comme \(f\) est convexe et \(\mathrm{Int}(\mathrm{dom}(f))\neq\varnothing\), \(f\) est continue sur \(\mathrm{Int}(\mathrm{dom}(f))\) (Poly, Chapitre 3, Corollaire 3.1.6). Puisque \(K\subset \mathrm{Int}(\mathrm{dom}(f))\) et \(K\) est compact, la fonction continue \(f\) atteint son maximum sur \(K\) (théorème de Weierstrass en dimension finie). Il existe donc \(x^\star\in K\) tel que
+\[
+f(x^\star)=\max_{x\in K} f(x).
+\]
+
+\paragraph{Étape 2 -- Tout maximiseur est un point extrémal.}
+On applique directement la Proposition 1.2.6 du Poly (Chapitre 1) : si \(C\) est convexe, \(f\) strictement convexe sur \(C\), et si \(x_0\) réalise le maximum de \(f\) sur \(C\), alors \(x_0\in \mathrm{ext}(C)\). En prenant \(C=K\), on conclut \(x^\star\in \mathrm{ext}(K)\).
+
+\paragraph{Étape 3 -- Sur l'unicité : contre-exemple et formulation correcte.}
+L'unicité du maximiseur ne découle pas de la stricte convexité (voir la Remarque précédente). La conclusion correcte, conforme au Poly (Proposition 1.2.6), est :
+\[
+\mathrm{Argmax}_K f \subset \mathrm{ext}(K).
+\]
+Autrement dit, \emph{tout} maximiseur est extrémal, mais il peut y en avoir plusieurs.
+
+\item \textbf{Conclusion claire}
+
+Il existe au moins un maximiseur sur \(K\) (continuité sur compact). De plus, \emph{tout} maximiseur appartient à \(\mathrm{ext}(K)\) (Poly, Chapitre 1, Proposition 1.2.6). En revanche, le maximiseur n'est pas forcément unique sans hypothèse supplémentaire (contre-exemple \(f(x)=x^2\) sur \([-1,1]\)).
+\end{enumerate}
+
+\newpage
+\section{Problème : super-réplication sous contraintes}
+
+\subsection{Rappels et objets du problème (énoncé)}
+Marché : un actif sans risque \(S^0\equiv 1\) et \(d\) actifs risqués \(S=(S^1,\dots,S^d)^\top\) vérifiant, pour \(u\in[0,T]\),
+\[
+\dd S_u=\Diag(S_u)\,\sigma(S_u)\,\dd B_u,
+\]
+où \(\sigma:\R^d\to \R^{d\times d}\) est continue, bornée, et \(x\mapsto \Diag(x)\sigma(x)\) est lipschitzienne (condition (2) de l'énoncé). On suppose de plus \(\sigma(x)\) inversible et \(\sup_x \|(\sigma(x)^\top\sigma(x))^{-1}\|<\infty\) (condition (3)).
+
+Stratégie : \(\pi_t\in\R^d\) est la \emph{proportion} de richesse investie dans les actifs risqués. Richesse \(W\) (stratégie auto-financée) :
+\[
+\dd W_u=W_u\,\pi_u^\top\sigma(S_u)\,\dd B_u.
+\]
+Contraintes : \(K\subset \R^d\) convexe fermé, \(0\in K\), et stratégies contraintes \(\Acal_K=\{\pi\in\Acal:\pi_t\in K\ \PP\otimes\ell\text{-p.p.}\}\).
+
+Payoff : \(G(S_T)\) avec \(G:\R^d\to\R_+\) continue, croissance linéaire.
+
+Valeur de super-réplication :
+\[
+v(t,s)=\inf\Big\{w\in\R:\exists \pi\in \Acal_K,\ W^{t,w,s,\pi}_T\ge G(S^{t,s}_T)\ \PP\text{-p.s.}\Big\}.
+\]
+
+Fonction support :
+\[
+\delta_K(x)=\sup_{y\in K} x^\top y,\qquad K^\star=\{x:\delta_K(x)<\infty\}.
+\]
+En particulier, \(0\in K\Rightarrow \delta_K(x)\ge 0\) pour tout \(x\in K^\star\).
+
+\subsection{Références de cours pour la partie EDS}
+Les équations de \(S\) et \(W\) sont des EDS lipschitziennes en \(S\) (via (2)), d'où existence/unicité et estimées de moments via Poly, Chapitre 6, Théorème 6.1.1.
+
+\newpage
+
+\subsection*{Question 1}
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*]
+\item \textbf{Analyse du problème}
+
+Nature : convexité (fonction support \(\delta_K\)) et dualité élémentaire. On relie la définition \(\delta_K(x)=\sup_{y\in K}x^\top y\) à une inégalité valable pour tout \(y\in K\).
+
+\item \textbf{Outils du cours utilisés}
+
+Outil principal : définition de \(\delta_K\) (énoncé). On utilise aussi que \(K^\star\) est le domaine de finitude.
+
+\item \textbf{Résolution détaillée}
+
+Soient \(x\in K^\star\) et \(y\in K\). Par définition de \(\delta_K(x)\) comme supremum de \(x^\top z\) pour \(z\in K\), on a
+\[
+x^\top y \le \sup_{z\in K} x^\top z = \delta_K(x).
+\]
+Donc
+\[
+\delta_K(x)-x^\top y\ge 0,\qquad \forall x\in K^\star,\ \forall y\in K.
+\]
+
+\item \textbf{Conclusion claire}
+
+Pour tout \(x\in K^\star\) et tout \(y\in K\), on a \(\boxed{\ \delta_K(x)-x^\top y\ge 0\ }\).
+\end{enumerate}
+
+\newpage
+\subsection*{Question 2}
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*]
+\item \textbf{Analyse du problème}
+
+Nature : intégrabilité (moment \(L^2\) du supremum) d'une exponentielle stochastique. On contrôle \(\E[\sup_{t\le s\le T}|Y_s|^2]\).
+
+Objets : processus \(Y^{t,s,y,\nu}\) défini comme exponentielle d'une intégrale en temps et d'une intégrale stochastique, avec \(\nu\) bornée et \(\sigma^{-1}\) bornée (via (3)).
+
+\item \textbf{Outils du cours utilisés}
+
+\begin{itemize}[leftmargin=*]
+  \item Estimées de moments pour EDS / intégrales stochastiques et utilisation d'inégalités maximales : Poly, Chapitre 6, Théorème 6.1.1 (la preuve utilise l'inégalité maximale de Doob).
+  \item Outil standard de calcul stochastique : \emph{exponentielle de Doléans--Dade} et critère de martingalité (type Novikov). Ce point est explicitement requis par l'énoncé à la Question 11 (``Girsanov transformation'') ; on l'utilise ici sous la forme : si l'intégrande est bornée, l'exponentielle stochastique est une vraie martingale et admet des moments finis.
+\end{itemize}
+
+Hypothèses utilisées ici :
+\begin{itemize}[leftmargin=*]
+  \item \(\nu\in \Acal^\star\) : \(\nu\) progressive, valeurs dans \(K^\star\), et \(\sup_{u\in[0,T]}|\nu_u|\le C\) \(\PP\)-p.s.
+  \item \(\sigma^{-1}\) bornée (conséquence de (3)).
+  \item \(\delta_K(\nu_u)\ge 0\) (car \(0\in K\)).
+\end{itemize}
+
+\item \textbf{Résolution détaillée}
+
+Fixons \((t,s,y)\) et \(\nu\in\Acal^\star\). Posons
+\[
+\theta_u := \sigma^{-1}(S^{t,s}_u)\,\nu_u\in\R^d,\qquad u\in[t,T].
+\]
+Par (3) et la bornitude de \(\nu\), il existe une constante \(C_\theta\) telle que
+\[
+|\theta_u|\le C_\theta,\qquad \PP\text{-p.s., pour }\ell\text{-p.p. }u\in[t,T].
+\]
+On réécrit \(Y\) sous la forme (exponentielle stochastique) :
+\[
+Y^{t,s,y,\nu}_r
+=y\exp\Big(-\int_t^r \delta_K(\nu_u)\dd u\Big)\,
+\exp\Big(\int_t^r \theta_u^\top \dd B_u-\frac12\int_t^r |\theta_u|^2\dd u\Big)
+ =: y\,A_r\,\cE\Big(\int_t^\cdot \theta_u^\top \dd B_u\Big)_r,
+\]
+où \(A_r:=\exp(-\int_t^r\delta_K(\nu_u)\dd u)\in(0,1]\) puisque \(\delta_K(\nu_u)\ge 0\).
+Ainsi,
+\[
+0\le Y_r \le y\,\cE\Big(\int_t^\cdot \theta_u^\top \dd B_u\Big)_r.
+\]
+Donc
+\[
+\E\Big[\sup_{r\in[t,T]} |Y_r|^2\Big]
+\le y^2\,\E\Big[\sup_{r\in[t,T]} \cE\Big(\int_t^\cdot \theta_u^\top \dd B_u\Big)_r^2\Big].
+\]
+Or, pour \(M_r:=\int_t^r \theta_u^\top \dd B_u\), on a \(\langle M\rangle_T=\int_t^T |\theta_u|^2\dd u\le (T-t)C_\theta^2\).
+De plus,
+\[
+\cE(M)_r^2 = \exp\big(2M_r-\langle M\rangle_r\big)
+ = \cE(2M)_r\,\exp(\langle M\rangle_r),
+\]
+et \(\exp(\langle M\rangle_r)\le \exp((T-t)C_\theta^2)\) est déterministe (borne) \emph{uniformément} en \(r\).
+Si l'on admet (outil standard du cours de calcul stochastique) que \(\cE(2M)\) est une martingale positive (ici l'intégrande \(2\theta\) est borné, donc le critère de Novikov est vérifié), alors \(\cE(2M)\) est un sous-martingale positive et l'inégalité maximale de Doob donne
+\[
+\E\Big[\sup_{r\in[t,T]} \cE(2M)_r\Big] <\infty.
+\]
+On en déduit
+\[
+\E\Big[\sup_{r\in[t,T]} \cE(M)_r^2\Big]
+\le e^{(T-t)C_\theta^2}\,\E\Big[\sup_{r\in[t,T]} \cE(2M)_r\Big]<\infty,
+\]
+et donc finalement
+\[
+\boxed{\ \E\Big[\sup_{r\in[t,T]} |Y_r^{t,s,y,\nu}|^2\Big]<\infty.\ }
+\]
+
+\item \textbf{Conclusion claire}
+
+Grâce à la bornitude de \(\nu\) et de \(\sigma^{-1}\), \(Y\) est dominé par une exponentielle stochastique avec intégrande borné ; on obtient \(\E[\sup |Y|^2]<\infty\).
+\end{enumerate}
+
+\newpage
+\subsection*{Question 3}
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*]
+\item \textbf{Analyse du problème}
+
+Nature : calcul stochastique (formule d'Itô / intégration par parties) pour montrer qu'un produit \(WY\) a une dérive \(\le 0\), donc est un \emph{local super-martingale}.
+
+Objets : richesse \(W\) (EDS), facteur dual \(Y\) (exponentielle stochastique), contraintes \(K\) et support \(\delta_K\).
+
+\item \textbf{Outils du cours utilisés}
+\begin{itemize}[leftmargin=*]
+  \item EDS et intégrales stochastiques : Poly, Chapitre 6, Définition 6.1.1 et Théorème 6.1.1 (cadre).
+  \item Formule d'Itô et règle du produit (outil standard de diffusion, utilisée partout au Poly, notamment Chapitre 6 et 7).
+  \item Résultat de la Question 1 : \(\delta_K(x)-x^\top y\ge 0\) pour \(x\in K^\star\), \(y\in K\).
+\end{itemize}
+
+Hypothèses : \(\pi\in\Acal\) (progressive, intégrable) et \(\nu\in\Acal^\star\). Pour l'interprétation «\,non-négatif\,», on se place dans le cadre demandé : \(w\ge 0\), \(y>0\).
+
+\item \textbf{Résolution détaillée}
+
+\paragraph{Étape 1 -- Dynamiques différentielles de \(W\) et \(Y\).}
+Par définition de \(W^{t,w,s,\pi}\), on a
+\[
+\dd W_u = W_u\,\pi_u^\top\sigma(S_u)\,\dd B_u.
+\]
+Pour \(Y\), en posant \(\theta_u=\sigma^{-1}(S_u)\nu_u\) comme en Question 2, et en utilisant la forme exponentielle donnée, on reconnaît que \(Y\) satisfait
+\[
+\dd Y_u = -Y_u\,\delta_K(\nu_u)\,\dd u + Y_u\,\theta_u^\top \dd B_u
+=-Y_u\,\delta_K(\nu_u)\,\dd u + Y_u\,(\sigma^{-1}(S_u)\nu_u)^\top \dd B_u.
+\]
+
+\paragraph{Étape 2 -- Calcul de \(\dd(W_uY_u)\).}
+Par la règle du produit (Itô) :
+\[
+\dd(W_uY_u)=W_u\,\dd Y_u+Y_u\,\dd W_u + \dd\langle W,Y\rangle_u.
+\]
+Les parties martingales sont
+\[
+W_u\,Y_u\,(\sigma^{-1}(S_u)\nu_u)^\top \dd B_u
+\quad \text{et}\quad
+W_u\,Y_u\,\pi_u^\top\sigma(S_u)\,\dd B_u.
+\]
+Pour le terme de covariation :
+\[
+\dd\langle W,Y\rangle_u
+= (W_u\pi_u^\top\sigma(S_u))\cdot (Y_u(\sigma^{-1}(S_u)\nu_u))\,\dd u
+=W_uY_u\,\pi_u^\top \underbrace{\sigma(S_u)\sigma^{-1}(S_u)}_{I_d}\nu_u\,\dd u
+=W_uY_u\,\pi_u^\top\nu_u\,\dd u.
+\]
+Ainsi, le terme de dérive de \(W_uY_u\) vaut
+\[
+W_uY_u\Big(-\delta_K(\nu_u)+\pi_u^\top\nu_u\Big)\dd u.
+\]
+
+\paragraph{Étape 3 -- Utilisation de la contrainte et de la fonction support.}
+Si \(\pi\in\Acal_K\), on a \(\pi_u\in K\) \(\PP\otimes\ell\)-p.p. et \(\nu_u\in K^\star\) par définition de \(\Acal^\star\).
+La Question 1 donne donc, \(\PP\otimes\ell\)-p.p.,
+\[
+\delta_K(\nu_u)-\nu_u^\top\pi_u \ge 0 \quad\Longleftrightarrow\quad -\delta_K(\nu_u)+\pi_u^\top\nu_u\le 0.
+\]
+Comme \(W_uY_u\ge 0\), on obtient que la dérive est \(\le 0\).
+
+\paragraph{Conclusion de l'étape 3.}
+On a donc
+\[
+W_uY_u = W_tY_t + \text{(local martingale)} + \int_t^u W_rY_r\Big(-\delta_K(\nu_r)+\pi_r^\top\nu_r\Big)\dd r
+\]
+avec intégrande \(\le 0\), d'où \((W_uY_u)_{u\in[t,T]}\) est une \emph{local super-martingale} non-négative.
+
+\item \textbf{Conclusion claire}
+
+Le produit \(W^{t,w,s,\pi}Y^{t,s,y,\nu}\) a une dérive \(\le 0\) grâce à \(\delta_K(\nu)\ge \nu^\top\pi\) (Question 1), donc c'est une \textbf{local super-martingale non-négative}.
+\end{enumerate}
+
+\newpage
+\subsection*{Question 4}
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*]
+\item \textbf{Analyse du problème}
+
+Nature : théorie des martingales. Un résultat standard : \emph{une local super-martingale non-négative est une super-martingale}.
+
+\item \textbf{Outils du cours utilisés}
+\begin{itemize}[leftmargin=*]
+  \item Résultat de la Question 3 : \(WY\) est local super-martingale et \(\ge 0\).
+  \item Résultat standard (cours de martingales) : non-négativité + localisation \(\Rightarrow\) super-martingale (argument par Fatou + suite localisante).
+\end{itemize}
+
+\item \textbf{Résolution détaillée}
+
+Soit \((\tau_n)_{n\ge 1}\) une suite croissante de temps d'arrêt bornés par \(T\) telle que \((W_{u\wedge\tau_n}Y_{u\wedge\tau_n})_{u\in[t,T]}\) soit une super-martingale (par définition de ``local super-martingale'').
+
+Fixons \(t\le u\le v\le T\). Pour chaque \(n\),
+\[
+\E[W_{v\wedge\tau_n}Y_{v\wedge\tau_n}\mid \F_u]\le W_{u\wedge\tau_n}Y_{u\wedge\tau_n}\quad \PP\text{-p.s.}
+\]
+Comme \(WY\ge 0\), on peut passer à la limite en utilisant \(\tau_n\uparrow T\) et le lemme de Fatou conditionnel :
+\[
+\E[W_vY_v\mid \F_u]
+=\E\big[\liminf_{n\to\infty} W_{v\wedge\tau_n}Y_{v\wedge\tau_n}\mid\F_u\big]
+\le \liminf_{n\to\infty}\E[W_{v\wedge\tau_n}Y_{v\wedge\tau_n}\mid\F_u]
+\le \liminf_{n\to\infty} W_{u\wedge\tau_n}Y_{u\wedge\tau_n}
+=W_uY_u.
+\]
+Donc \((WY)\) est une super-martingale.
+
+\item \textbf{Conclusion claire}
+
+\(\boxed{\ (W^{t,w,s,\pi}_uY^{t,s,y,\nu}_u)_{u\in[t,T]}\ \text{est une super-martingale.}\ }\)
+\end{enumerate}
+
+\newpage
+\subsection*{Question 5}
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*]
+\item \textbf{Analyse du problème}
+
+Nature : dualité super-réplication / super-martingale. On utilise \(WY\) super-martingale et la contrainte \(W_T\ge G(S_T)\) pour minorer \(w\).
+
+\item \textbf{Outils du cours utilisés}
+
+\begin{itemize}[leftmargin=*]
+  \item Question 4 : \(WY\) est super-martingale.
+  \item Définition de \(p(t,s,y)=\sup_{\nu\in\Acal^\star}\E[Y_T^{t,s,y,\nu}G(S_T^{t,s})]\) (énoncé).
+  \item Croissance linéaire de \(G\) et moment \(L^2\) de \(Y\) (Question 2) pour justifier les espérances.
+\end{itemize}
+
+\item \textbf{Résolution détaillée}
+
+Soit \(\pi\in\Acal\) telle que \(W_T^{t,w,s,\pi}\ge G(S_T^{t,s})\) \(\PP\)-p.s.
+Fixons \(\nu\in\Acal^\star\) et \(y=1\). Alors, par super-martingale (Question 4),
+\[
+\E\big[W_T^{t,w,s,\pi}Y_T^{t,s,1,\nu}\mid \F_t\big]\le W_t^{t,w,s,\pi}Y_t^{t,s,1,\nu}=w\cdot 1 = w.
+\]
+Or \(Y_T^{t,s,1,\nu}\ge 0\) et \(W_T^{t,w,s,\pi}\ge G(S_T^{t,s})\), donc
+\[
+W_T^{t,w,s,\pi}Y_T^{t,s,1,\nu}\ge Y_T^{t,s,1,\nu}G(S_T^{t,s})\quad \PP\text{-p.s.}
+\]
+En prenant l'espérance, on obtient
+\[
+w\ge \E\big[Y_T^{t,s,1,\nu}G(S_T^{t,s})\big].
+\]
+Comme ceci vaut pour tout \(\nu\in\Acal^\star\), on prend le supremum en \(\nu\) :
+\[
+w\ge \sup_{\nu\in\Acal^\star}\E\big[Y_T^{t,s,1,\nu}G(S_T^{t,s})\big]=p(t,s,1).
+\]
+
+\item \textbf{Conclusion claire}
+
+Si \(W_T^{t,w,s,\pi}\ge G(S_T^{t,s})\) alors \(\boxed{\,w\ge p(t,s,1)\,}\).
+\end{enumerate}
+
+\newpage
+\subsection*{Question 6}
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*]
+\item \textbf{Analyse du problème}
+
+Nature : passage de l'inégalité de la Question 5 à la valeur de super-réplication \(v\).
+
+\item \textbf{Outils du cours utilisés}
+\begin{itemize}[leftmargin=*]
+  \item Définition de \(v(t,s)\) (énoncé).
+  \item Question 5 : tout \(w\) super-réplicant vérifie \(w\ge p(t,s,1)\).
+\end{itemize}
+
+\item \textbf{Résolution détaillée}
+
+Par définition, \(v(t,s)\) est l'infimum des \(w\) tels qu'il existe \(\pi\in\Acal_K\) avec \(W_T^{t,w,s,\pi}\ge G(S_T^{t,s})\).
+Pour tout tel \(w\), la Question 5 donne \(w\ge p(t,s,1)\).
+En prenant l'infimum sur tous ces \(w\), on obtient
+\[
+v(t,s)\ge p(t,s,1)=:\bar p(t,s).
+\]
+
+\item \textbf{Conclusion claire}
+
+\(\boxed{\,v(t,s)\ge \bar p(t,s)\,}\) pour tout \((t,s)\).
+\end{enumerate}
+
+\newpage
+\subsection*{Question 7}
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*]
+\item \textbf{Analyse du problème}
+
+Nature : principe de programmation dynamique (DPP) pour une fonction valeur définie comme supremum d'espérances.
+
+Objets : valeur \(p(t,s,y)=\sup_{\nu}\E[Y_T^{t,s,y,\nu}G(S_T^{t,s})]\), processus contrôlés \((S,Y)\) avec contrôle \(\nu\).
+
+\item \textbf{Outils du cours utilisés}
+\begin{itemize}[leftmargin=*]
+  \item DPP (problèmes de contrôle) : Poly, Chapitre 7, Théorème 7.2.4, adapté au cas présent (contrôle \(\nu\) et gain terminal \(Y_TG(S_T)\)).
+  \item Propriété de flot/Markov des diffusions (si besoin) : Poly, Chapitre 6, Proposition 6.2.1 (Markov).
+\end{itemize}
+
+\item \textbf{Résolution détaillée (DPP -- énoncé sans preuve, demandé)}
+
+Soit \(\tau\) un temps d'arrêt à valeurs dans \([t,T]\). Pour \((t,s,y)\), le DPP attendu pour \(p\) est :
+\[
+\boxed{\quad
+p(t,s,y)
+=\sup_{\nu\in\Acal^\star}\E\big[p(\tau, S_\tau^{t,s}, Y_\tau^{t,s,y,\nu})\big].
+\quad}
+\]
+Interprétation : on contrôle \(\nu\) jusqu'à \(\tau\), puis on redémarre le problème à partir de l'état \((\tau,S_\tau,Y_\tau)\) (concaténation des contrôles), exactement comme Poly, Chapitre 7, Théorème 7.2.4.
+
+\item \textbf{Conclusion claire}
+
+Le DPP pour \(p\) est \(p(t,s,y)=\sup_{\nu}\E[p(\tau,S_\tau,Y_\tau)]\) pour tout temps d'arrêt \(\tau\in[t,T]\).
+\end{enumerate}
+
+\newpage
+\subsection*{Question 8}
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*]
+\item \textbf{Analyse du problème}
+
+Nature : équation de Hamilton--Jacobi--Bellman (HJB) / équation dynamique via DPP, dans le cas \emph{lisse}. Ici la dynamique est en dimension \((s,y)\) et le contrôle est \(\nu\in K^\star\).
+
+\item \textbf{Outils du cours utilisés}
+\begin{itemize}[leftmargin=*]
+  \item Passage DPP \(\Rightarrow\) PDE si la valeur est \(C^{1,2}\) : Poly, Chapitre 7, Théorème 7.3.5 (raisonnement par Itô + DPP).
+  \item Formule d'Itô en dimension multidimensionnelle (outil standard, utilisé dans Poly, Chapitre 6 et 7).
+\end{itemize}
+
+Hypothèse : \(p\) est \(C^{1,2}\) en \((t,s,y)\) (comme demandé).
+
+\item \textbf{Résolution détaillée}
+
+\paragraph{Étape 1 -- Écrire la dynamique contrôlée de \((S,Y)\).}
+Fixons \(\nu\in\Acal^\star\). Sous \(\PP\), \(S\) suit
+\[
+\dd S_u = \Diag(S_u)\sigma(S_u)\dd B_u.
+\]
+Comme en Question 3, \(Y\) vérifie
+\[
+\dd Y_u = -Y_u\,\delta_K(\nu_u)\dd u + Y_u(\sigma^{-1}(S_u)\nu_u)^\top \dd B_u.
+\]
+Ainsi, \((S_u,Y_u)\) est un processus de diffusion contrôlé.
+
+\paragraph{Étape 2 -- Générateur appliqué à une fonction test \(\varphi(t,s,y)\).}
+Soit \(\varphi\in C^{1,2}\) en \((t,s,y)\). Par Itô,
+\[
+\dd \varphi(u,S_u,Y_u)
+=\partial_t\varphi\,\dd u
+(\nabla_s\varphi)^\top \dd S_u
+\partial_y\varphi\,\dd Y_u
+\frac12 \dd\langle (\nabla_s\varphi)^\top S,(\nabla_s\varphi)^\top S\rangle
+\dd\langle (\nabla_s\varphi)^\top S,\partial_y\varphi\,Y\rangle
+\frac12 \dd\langle \partial_y\varphi\,Y,\partial_y\varphi\,Y\rangle,
+\]
+ce qui, après regroupement standard, donne une dérive égale à
+\[
+\Big(\mathcal{L}\varphi(u,S_u,Y_u)
+ \big[-Y_u\delta_K(\nu_u)\partial_y\varphi
+ Y_u\nu_u^\top \Diag(S_u)\partial_{ys}^2\varphi
+ \tfrac12 |Y_u\sigma^{-1}(S_u)\nu_u|^2 \partial_{yy}^2\varphi\big](u,S_u,Y_u)\Big)\dd u,
+\]
+où \(\mathcal{L}\) est l'opérateur de l'énoncé agissant sur \((t,s)\) :
+\[
+\mathcal{L}\psi(t,s)=\partial_t\psi(t,s)+\frac12\Tr\Big(\Diag(s)\sigma(s)\sigma(s)^\top\Diag(s)\,\partial_{ss}^2\psi(t,s)\Big).
+\]
+Le terme en \(\partial_{ys}^2\varphi\) provient de la covariation entre \(\dd S\) et \(\dd Y\) :
+\[
+\dd\langle S, Y\rangle_u
+\;=\;\Diag(S_u)\sigma(S_u)\cdot Y_u(\sigma^{-1}(S_u)\nu_u)\,\dd u
+\;=\;Y_u\,\Diag(S_u)\nu_u\,\dd u.
+\]
+
+\paragraph{Étape 3 -- Argument HJB (DPP + Itô).}
+Le gain étant \(\E[Y_TG(S_T)]\), et \(p\) étant la valeur \(\sup_\nu\E[\cdot]\), l'argument standard (Poly, Chapitre 7, Théorème 7.3.5) donne que \(p\) doit satisfaire, en chaque point \((t,s,y)\),
+\[
+\mathcal{L}p(t,s,y)+\sup_{a\in K^\star}\Big\{-y\delta_K(a)\,\partial_yp(t,s,y)
+ y\,a^\top \Diag(s)\,\partial_{ys}^2p(t,s,y)
+\frac12 |y\sigma^{-1}(s)a|^2\,\partial_{yy}^2p(t,s,y)\Big\}=0,
+\]
+qui est exactement la PDE (5) de l'énoncé.
+
+\item \textbf{Conclusion claire}
+
+Sous l'hypothèse de régularité, \(\boxed{\ p\ \text{résout (5)}\ }\) par application du schéma DPP \(\Rightarrow\) HJB (Poly, Chapitre 7, Théorème 7.3.5) au processus contrôlé \((S,Y)\).
+\end{enumerate}
+
+\newpage
+\subsection*{Question 9}
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*]
+\item \textbf{Analyse du problème}
+
+Nature : réduction de dimension via l'homogénéité en \(y\), puis substitution dans la PDE.
+
+\item \textbf{Outils du cours utilisés}
+\begin{itemize}[leftmargin=*]
+  \item Définition de \(Y^{t,s,y,\nu}\) : linéarité en \(y\).
+  \item PDE (5) obtenue à la Question 8.
+\end{itemize}
+
+\item \textbf{Résolution détaillée}
+
+\paragraph{Étape 1 -- Homogénéité en \(y\).}
+Par définition,
+\[
+Y_r^{t,s,y,\nu}=y\,Y_r^{t,s,1,\nu}.
+\]
+Donc, pour tout \(\nu\),
+\[
+\E\big[Y_T^{t,s,y,\nu}G(S_T^{t,s})\big]
+=y\,\E\big[Y_T^{t,s,1,\nu}G(S_T^{t,s})\big].
+\]
+En prenant le supremum sur \(\nu\),
+\[
+p(t,s,y)=y\,p(t,s,1)=:y\,\bar p(t,s).
+\]
+
+\paragraph{Étape 2 -- Dérivées de \(p\) et substitution dans (5).}
+Si \(p(t,s,y)=y\bar p(t,s)\), alors
+\[
+\partial_y p = \bar p,\qquad
+\partial_{yy}^2 p=0,\qquad
+\partial_{ys}^2 p = \nabla_s \bar p.
+\]
+De plus, \(\mathcal{L}p=\mathcal{L}(y\bar p)=y\,\mathcal{L}\bar p\) (car \(\mathcal{L}\) agit sur \((t,s)\)).
+En injectant dans (5), on obtient pour tout \(y>0\),
+\[
+y\,\mathcal{L}\bar p(t,s)
+\sup_{a\in K^\star}\Big\{-y\delta_K(a)\,\bar p(t,s)+y\,a^\top\Diag(s)\nabla_s \bar p(t,s)\Big\}=0,
+\]
+ce qui est l'égalité demandée.
+
+\item \textbf{Conclusion claire}
+
+On a \(\boxed{p(t,s,y)=y\bar p(t,s)}\) et donc \(\bar p\) vérifie bien
+\[
+\sup_{a\in K^\star}\{y\mathcal{L}\bar p-y\delta_K(a)\bar p+y\,a^\top\Diag(s)\nabla_s\bar p\}=0,\quad \forall y>0.
+\]
+\end{enumerate}
+
+\newpage
+\subsection*{Question 10}
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*]
+\item \textbf{Analyse du problème}
+
+Nature : exploitation du fait que \(K^\star\) est un \emph{cône convexe} (typique pour les domaines d'une fonction support) et séparation des contraintes : une partie «\,diffusion\,» \(\mathcal{L}\bar p\) et une partie «\,contrainte gradient\,».
+
+\item \textbf{Outils du cours utilisés}
+\begin{itemize}[leftmargin=*]
+  \item Équation de la Question 9.
+  \item Propriétés de la fonction support \(\delta_K\) : homogénéité positive \(\delta_K(\lambda a)=\lambda\delta_K(a)\) pour \(\lambda\ge 0\) (découle directement de la définition comme supremum d'applications linéaires).
+\end{itemize}
+
+\item \textbf{Résolution détaillée}
+
+De la Question 9, pour tout \(y>0\),
+\[
+0=\sup_{a\in K^\star} y\Big(\mathcal{L}\bar p(t,s) + a^\top\Diag(s)\nabla_s\bar p(t,s)-\delta_K(a)\bar p(t,s)\Big).
+\]
+Comme \(y>0\), cela équivaut à
+\[
+\sup_{a\in K^\star}\Big(\mathcal{L}\bar p + a^\top\Diag(s)\nabla_s\bar p-\delta_K(a)\bar p\Big)=0.
+\]
+On note
+\[
+H(t,s):=\sup_{a\in K^\star}\Big(a^\top\Diag(s)\nabla_s\bar p(t,s)-\delta_K(a)\bar p(t,s)\Big).
+\]
+Alors l'égalité est \(\mathcal{L}\bar p(t,s)+H(t,s)=0\).
+
+\paragraph{Étape 1 -- En déduire \(\mathcal{L}\bar p\le 0\).}
+Comme \(0\in K^\star\) et \(\delta_K(0)=0\), on a \(H(t,s)\ge 0\) (en prenant \(a=0\)). Donc
+\[
+\mathcal{L}\bar p(t,s)=-H(t,s)\le 0.
+\]
+
+\paragraph{Étape 2 -- Réduction à la sphère grâce au fait que \(K^\star\) est un cône.}
+Si \(K^\star\) est un cône, alors \(a\in K^\star\Rightarrow \lambda a\in K^\star\) pour tout \(\lambda\ge 0\).
+En utilisant l'homogénéité de \(\delta_K\), l'expression
+\[
+a^\top\Diag(s)\nabla_s\bar p-\delta_K(a)\bar p
+\]
+est homogène de degré 1 en \(a\) (les deux termes sont linéaires en \(a\) au sens de l'homogénéité).
+Ainsi, soit l'expression est \(\le 0\) pour tout \(a\neq 0\), soit, s'il existe un \(a\) tel que cette quantité soit \(>0\), on peut faire tendre \(\lambda\to\infty\) et obtenir un supremum \(=+\infty\), contradiction avec l'égalité finie.
+On en déduit que nécessairement
+\[
+\sup_{a\in K^\star_1}\Big(a^\top\Diag(s)\nabla_s\bar p(t,s)-\delta_K(a)\bar p(t,s)\Big)\le 0,
+\]
+où \(K^\star_1=\{a\in K^\star:|a|=1\}\).
+
+\paragraph{Regroupement.}
+On a donc simultanément \(\mathcal{L}\bar p\le 0\) et \(\sup_{a\in K_1^\star}\{\cdots\}\le 0\), ce qui s'écrit
+\[
+\boxed{\quad
+\max\Big\{\mathcal{L}\bar p(t,s),\ \sup_{a\in K_1^\star}\big(a^\top\Diag(s)\nabla_s\bar p(t,s)-\delta_K(a)\bar p(t,s)\big)\Big\}\le 0.
+\quad}
+\]
+
+\item \textbf{Conclusion claire}
+
+Grâce au fait que \(K^\star\) est un cône et à l'homogénéité de \(\delta_K\), on obtient l'inégalité de type HJB à gradient contraint :
+\[
+\max\{\mathcal{L}\bar p,\ \sup_{a\in K_1^\star}(a^\top\Diag(s)\nabla_s\bar p-\delta_K(a)\bar p)\}\le 0.
+\]
+\end{enumerate}
+
+\newpage
+\subsection*{Question 11}
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*]
+\item \textbf{Analyse du problème}
+
+Nature : condition terminale (bord \(t=T\)) via une famille de contrôles «\,explosifs sur un petit intervalle\,» et changement de mesure de Girsanov. Objectif : obtenir une borne \(\liminf_{(t',s')\to(T^-,s)}\bar p(t',s')\ge \widehat G(s)\).
+
+\item \textbf{Outils du cours utilisés}
+\begin{itemize}[leftmargin=*]
+  \item Définition de \(p\) et \(\bar p\).
+  \item Changement de mesure (Girsanov) : résultat standard du cours de calcul stochastique, explicitement appelé dans l'énoncé.
+  \item Estimées de diffusion quand l'horizon tend vers 0 : Poly, Chapitre 6, Théorème 6.1.1 (contrôle des moments) + continuité.
+  \item Homogénéité de \(\delta_K\) : \(\delta_K(\lambda a)=\lambda\delta_K(a)\) pour \(\lambda\ge 0\).
+\end{itemize}
+
+\item \textbf{Résolution détaillée}
+
+Soit \((t_n,s_n)\to(T,s)\) avec \(t_n<T\). Fixons \(a\in K^\star\) et considérons le contrôle
+\[
+\nu^n_u = \frac{1}{T-t_n}\,a\,\1_{[t_n,T]}(u).
+\]
+Alors \(\nu^n\in\Acal^\star\) (borné, progressif, valeurs dans \(K^\star\)).
+Par définition,
+\[
+\bar p(t_n,s_n)=p(t_n,s_n,1)\ge \E\big[Y_T^{t_n,s_n,1,\nu^n}\,G(S_T^{t_n,s_n})\big].
+\]
+Or
+\[
+Y_T^{t_n,s_n,1,\nu^n}
+=\exp\Big(-\int_{t_n}^T \delta_K(\nu_u^n)\dd u\Big)\,
+\cE\Big(\int_{t_n}^\cdot (\sigma^{-1}(S_u^{t_n,s_n})\nu_u^n)^\top \dd B_u\Big)_T.
+\]
+Par homogénéité de \(\delta_K\),
+\[
+\int_{t_n}^T \delta_K(\nu_u^n)\dd u
+=(T-t_n)\,\delta_K\Big(\frac{a}{T-t_n}\Big)=\delta_K(a).
+\]
+Posons la densité
+\[
+Z_T^n:=\cE\Big(\int_{t_n}^\cdot (\sigma^{-1}(S_u^{t_n,s_n})\nu_u^n)^\top \dd B_u\Big)_T.
+\]
+Sous une hypothèse standard de martingalité (critère de Novikov, ici garanti par la bornitude de \(\sigma^{-1}\) et de \(\nu^n\) sur \([t_n,T]\)), \(Z^n\) est une vraie martingale et on définit une mesure \(\QQ^n\sim\PP\) par
+\[
+\frac{\dd\QQ^n}{\dd\PP}\Big|_{\F_T}=Z_T^n.
+\]
+Alors
+\[
+\E\big[Y_T^{t_n,s_n,1,\nu^n}G(S_T^{t_n,s_n})\big]
+=e^{-\delta_K(a)}\,\E_{\QQ^n}\big[G(S_T^{t_n,s_n})\big].
+\]
+Sous \(\QQ^n\), le brownien est décalé et la dynamique de \(S\) devient (calcul classique : \(\dd B_u=\dd B_u^{\QQ^n}+ \sigma^{-1}(S_u)\nu_u^n\dd u\)) :
+\[
+\dd S_u = \Diag(S_u)\sigma(S_u)\dd B_u^{\QQ^n} + \Diag(S_u)\nu_u^n\,\dd u,\qquad u\in[t_n,T].
+\]
+Sur l'intervalle court \([t_n,T]\), la partie martingale a une amplitude d'ordre \(\sqrt{T-t_n}\) tandis que la dérive \(\Diag(S_u)\nu_u^n\) intègre exactement un effet de taille \(a\) sur les logarithmes.
+Plus précisément, en appliquant Itô composante par composante à \(\log S^i\) sous \(\QQ^n\), on obtient
+\[
+\log S_T^i = \log s_n^i + a_i + \varepsilon_n^i,
+\]
+où \(\varepsilon_n^i\to 0\) en \(\QQ^n\)-probabilité (les termes d'ordre \(T-t_n\) et \(\sqrt{T-t_n}\) s'annulent à la limite). Donc
+\[
+S_T^{t_n,s_n}\xrightarrow[n\to\infty]{\QQ^n\text{-prob.}} s e^{a}:=(s_1e^{a_1},\dots,s_de^{a_d}).
+\]
+Par continuité de \(G\) et croissance linéaire (qui permet une justification de type convergence dominée le long d'une sous-suite si nécessaire), on obtient
+\[
+\liminf_{n\to\infty}\E_{\QQ^n}[G(S_T^{t_n,s_n})]\ge G(se^a).
+\]
+Finalement,
+\[
+\liminf_{n\to\infty}\bar p(t_n,s_n)\ge e^{-\delta_K(a)}G(se^a).
+\]
+Comme \(a\in K^\star\) est arbitraire,
+\[
+\bar p(T^-,s):=\liminf_{(t',s')\to(T^-,s)}\bar p(t',s')
+\ge \sup_{a\in K^\star} e^{-\delta_K(a)}G(se^a)=:\widehat G(s)\ge 0.
+\]
+
+\item \textbf{Conclusion claire}
+
+\(\boxed{\ \bar p(T^-,s)\ge \widehat G(s):=\sup_{a\in K^\star} e^{-\delta_K(a)}G(se^a)\ge 0\ }\).
+\end{enumerate}
+
+\newpage
+\subsection*{Question 12}
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*]
+\item \textbf{Analyse du problème}
+
+Nature : propriété d'invariance par cône sur \(K^\star\) et manipulation de la définition de \(\widehat G\).
+
+\item \textbf{Outils du cours utilisés}
+\begin{itemize}[leftmargin=*]
+  \item Définition de \(\widehat G\) (Question 11).
+  \item Fait admis : \(K^\star\) est un cône convexe (demandé).
+  \item Propriétés de \(\delta_K\) : sous-additivité et homogénéité positive (découlant de la définition comme supremum de formes linéaires).
+\end{itemize}
+
+\item \textbf{Résolution détaillée}
+
+Fixons \(a\in K^\star\), \(\lambda>0\), \(s\in(\R_+^\star)^d\).
+Par définition,
+\[
+\widehat G(se^{\lambda a})=\sup_{b\in K^\star} e^{-\delta_K(b)}G(se^{\lambda a}e^{b}).
+\]
+Comme \(K^\star\) est un cône convexe, pour tout \(b\in K^\star\), on a \(b+\lambda a\in K^\star\).
+Donc
+\[
+\widehat G(s)
+=\sup_{c\in K^\star} e^{-\delta_K(c)}G(se^{c})
+\ge \sup_{b\in K^\star} e^{-\delta_K(b+\lambda a)}G(se^{b+\lambda a}).
+\]
+Par sous-additivité et homogénéité,
+\[
+\delta_K(b+\lambda a)\le \delta_K(b)+\delta_K(\lambda a)=\delta_K(b)+\lambda\delta_K(a).
+\]
+Ainsi,
+\[
+e^{-\delta_K(b+\lambda a)}G(se^{b+\lambda a})
+\ge e^{-(\delta_K(b)+\lambda\delta_K(a))}G(se^{\lambda a}e^{b})
+=e^{-\lambda\delta_K(a)}\Big(e^{-\delta_K(b)}G(se^{\lambda a}e^{b})\Big).
+\]
+En prenant le supremum sur \(b\in K^\star\),
+\[
+\widehat G(s)\ge e^{-\lambda\delta_K(a)}\,\widehat G(se^{\lambda a}).
+\]
+
+\item \textbf{Conclusion claire}
+
+\(\boxed{\ \widehat G(s)\ge e^{-\lambda\delta_K(a)}\,\widehat G(se^{\lambda a}),\ \forall a\in K^\star,\ \forall \lambda>0.\ }\)
+\end{enumerate}
+
+\newpage
+\subsection*{Question 13}
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*]
+\item \textbf{Analyse du problème}
+
+Nature : dérivation d'une inégalité en \(\lambda\) en \(0\) pour obtenir une contrainte de type \(\delta_K(a)\widehat G(s)-a^\top\Diag(s)\nabla \widehat G(s)\ge 0\).
+
+\item \textbf{Outils du cours utilisés}
+\begin{itemize}[leftmargin=*]
+  \item Question 12.
+  \item Hypothèse de différentiabilité de \(\widehat G\) sur \((\R_+^\star)^d\) (donnée).
+  \item Calcul différentiel : dérivée de \(s\mapsto \widehat G(se^{\lambda a})\) en \(\lambda\).
+\end{itemize}
+
+\item \textbf{Résolution détaillée}
+
+Fixons \(a\in K^\star\) et \(s\in(\R_+^\star)^d\).
+Définissons
+\[
+\phi(\lambda):=e^{-\lambda\delta_K(a)}\,\widehat G(se^{\lambda a}),\qquad \lambda\ge 0.
+\]
+La Question 12 donne \(\widehat G(s)\ge \phi(\lambda)\) pour tout \(\lambda>0\), donc
+\[
+\phi'(0^+)\le 0.
+\]
+Calculons \(\phi'(0)\). D'une part,
+\[
+\frac{\dd}{\dd\lambda}\Big|_{\lambda=0} e^{-\lambda\delta_K(a)}=-\delta_K(a).
+\]
+D'autre part, en notant \(h(\lambda):=se^{\lambda a}\) (produit composante par composante),
+\[
+h_i(\lambda)=s_i e^{\lambda a_i}\quad\Rightarrow\quad h_i'(0)=s_i a_i.
+\]
+Par la règle de chaîne (différentiabilité de \(\widehat G\)),
+\[
+\frac{\dd}{\dd\lambda}\Big|_{\lambda=0}\widehat G(se^{\lambda a})
+=\sum_{i=1}^d \partial_{s_i}\widehat G(s)\,s_i a_i
+=a^\top\Diag(s)\nabla_s \widehat G(s).
+\]
+Donc
+\[
+\phi'(0)= -\delta_K(a)\widehat G(s) + a^\top\Diag(s)\nabla_s \widehat G(s)\le 0,
+\]
+ce qui équivaut à
+\[
+\delta_K(a)\widehat G(s)-a^\top\Diag(s)\nabla_s \widehat G(s)\ge 0,\qquad \forall a\in K^\star.
+\]
+En particulier,
+\[
+\boxed{\ \inf_{a\in K^\star}\Big\{\delta_K(a)\widehat G(s)-a^\top\Diag(s)\nabla_s \widehat G(s)\Big\}\ge 0.\ }
+\]
+
+\item \textbf{Conclusion claire}
+
+En dérivant l'inégalité de la Question 12 en \(\lambda=0\), on obtient bien la contrainte
+\(\delta_K(a)\widehat G(s)-a^\top\Diag(s)\nabla \widehat G(s)\ge 0\) pour tout \(a\in K^\star\), donc l'infimum est \(\ge 0\).
+\end{enumerate}
+
+\newpage
+\subsection*{Question 14}
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*]
+\item \textbf{Analyse du problème}
+
+Nature : identification d'un vecteur comme appartenant à l'ensemble de contraintes \(K\) via un critère dual : si \(\delta_K(x)-x^\top y\ge 0\) pour tout \(x\in K^\star\), alors \(y\in K\) (implication admise dans l'énoncé après la Question 1).
+
+\item \textbf{Outils du cours utilisés}
+\begin{itemize}[leftmargin=*]
+  \item Question 13.
+  \item Implication admise (énoncé) : \(\big[\delta_K(x)-x^\top y\ge 0,\ \forall x\in K^\star\big]\Rightarrow y\in K\).
+\end{itemize}
+
+\item \textbf{Résolution détaillée}
+
+De la Question 13, pour tout \(a\in K^\star\),
+\[
+\delta_K(a)\widehat G(s)-a^\top\Diag(s)\nabla_s \widehat G(s)\ge 0.
+\]
+Si \(\widehat G(s)>0\) (cas typique puisque \(G\ge 0\) et \(\widehat G\ge G\)), on divise par \(\widehat G(s)\) et on pose
+\[
+y(s):=\widehat G(s)^{-1}\Diag(s)\nabla_s \widehat G(s)\in\R^d.
+\]
+Alors, pour tout \(a\in K^\star\),
+\[
+\delta_K(a)-a^\top y(s)\ge 0.
+\]
+Par l'implication admise dans l'énoncé (après la Question 1), on conclut
+\[
+y(s)\in K.
+\]
+Si \(\widehat G(s)=0\), l'assertion est triviale dans le sens où \(\Diag(s)\nabla \widehat G(s)=0\) (dérivée d'une fonction non-négative au point où elle est nulle, sous régularité appropriée) ou bien le quotient n'est pas défini ; dans la suite on se place au moins là où \(\widehat G>0\), ce qui est cohérent avec les applications financières.
+
+\item \textbf{Conclusion claire}
+
+\[
+\boxed{\ \widehat G(s)^{-1}\Diag(s)\nabla_s \widehat G(s)\in K\quad \text{(là où }\widehat G(s)>0).\ }
+\]
+\end{enumerate}
+
+\newpage
+\subsection*{Question 15}
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*]
+\item \textbf{Analyse du problème}
+
+Nature : comparaison \(\bar p\ge V\) via (i) l'inégalité \(\mathcal{L}\bar p\le 0\) (Question 10) qui donne une propriété de super-martingale pour \(\bar p(t,S_t)\), et (ii) la condition terminale \(\bar p(T,\cdot)\ge \widehat G\) (Question 11) et (iii) représentation de \(V\) (PDE linéaire) par espérance.
+
+\item \textbf{Outils du cours utilisés}
+\begin{itemize}[leftmargin=*]
+  \item Question 10 : \(\mathcal{L}\bar p\le 0\) sur \([0,T)\times(\R_+^\star)^d\).
+  \item Question 11 : \(\bar p(T^-,s)\ge \widehat G(s)\).
+  \item Itô + argument ``\(\mathcal{L}u\le 0\Rightarrow u(t,S_t)\) super-martingale'' (même logique que Poly, Chapitre 6, Proposition 6.3.2, et Chapitre 7).
+  \item Représentation de la solution \(V\) de \(LV=0\) avec condition terminale : Poly, Chapitre 6, Proposition 6.3.2.
+\end{itemize}
+
+Hypothèses : \(\sigma\) constante (à partir de maintenant), et \(\bar p,V\in C^{1,2}\cap C^0\) comme indiqué.
+
+\item \textbf{Résolution détaillée}
+
+Fixons \((t,s)\) et considérons le processus \(S^{t,s}\).
+Par Itô appliquée à \(\bar p(u,S_u^{t,s})\),
+\[
+\dd \bar p(u,S_u)=\mathcal{L}\bar p(u,S_u)\dd u + (\nabla_s\bar p(u,S_u))^\top \Diag(S_u)\sigma\,\dd B_u.
+\]
+Comme \(\mathcal{L}\bar p\le 0\) (Question 10), le drift est \(\le 0\). Donc \(\bar p(u,S_u)\) est une local super-martingale, et sous des conditions d'intégrabilité standard (assurées ici par croissance linéaire de \(G\) et bornes de moments de \(S\), Poly, Chapitre 6, Théorème 6.1.1), c'est une super-martingale :
+\[
+\bar p(t,s)\ge \E[\bar p(T,S_T^{t,s})].
+\]
+Par continuité au bord et la borne de la Question 11,
+\[
+\bar p(T,S_T^{t,s})\ge \widehat G(S_T^{t,s})\quad \PP\text{-p.s.}
+\]
+Donc
+\[
+\bar p(t,s)\ge \E[\widehat G(S_T^{t,s})].
+\]
+Or \(V\) est solution de \(LV=0\) avec \(V(T,\cdot)=\widehat G\), et \(\sigma\) est constante : par Poly, Chapitre 6, Proposition 6.3.2,
+\[
+V(t,s)=\E[\widehat G(S_T^{t,s})].
+\]
+On conclut
+\[
+\boxed{\ \bar p(t,s)\ge V(t,s)\ \text{sur }[0,T]\times(\R_+^\star)^d.\ }
+\]
+
+\item \textbf{Conclusion claire}
+
+En combinant \(\mathcal{L}\bar p\le 0\), la condition terminale \(\bar p(T,\cdot)\ge \widehat G\), et la représentation de \(V\) (Poly, Prop. 6.3.2), on obtient \(\boxed{\bar p\ge V}\).
+\end{enumerate}
+
+\newpage
+\subsection*{Question 16}
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*]
+\item \textbf{Analyse du problème}
+
+Nature : représentation probabiliste (Feynman--Kac / cas sans terme source) d'une solution de PDE linéaire \(LV=0\) avec terminale \(\widehat G\).
+
+\item \textbf{Outils du cours utilisés}
+\begin{itemize}[leftmargin=*]
+  \item Poly, Chapitre 6, Proposition 6.3.2 : si \(V(t,s)=\E[g(S_T^{t,s})]\) et \(V\in C^{1,2}\), alors \(LV=0\) et \(V(T,\cdot)=g\).
+\end{itemize}
+
+\item \textbf{Résolution détaillée}
+
+Ici \(g=\widehat G\) et \(S^{t,s}\) est la diffusion de l'énoncé (avec \(\sigma\) constante). La représentation attendue est :
+\[
+\boxed{\quad
+V(t,s)=\E\big[\widehat G(S_T^{t,s})\big],\qquad (t,s)\in[0,T]\times(\R_+^\star)^d.
+\quad}
+\]
+
+\item \textbf{Conclusion claire}
+
+\(\boxed{V(t,s)=\E[\widehat G(S_T^{t,s})]}\).
+\end{enumerate}
+
+\newpage
+\subsection*{Question 17}
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*]
+\item \textbf{Analyse du problème}
+
+Nature : calcul de la dérivée spatiale d'une représentation par espérance, en utilisant la forme explicite de \(S^{t,s}\) quand \(\sigma\) est constante (géométrique brownien multidimensionnel corrélé).
+
+\item \textbf{Outils du cours utilisés}
+\begin{itemize}[leftmargin=*]
+  \item Forme explicite de la solution de l'EDS multiplicative quand \(\sigma\) est constante (résolution composante par composante).
+  \item Justification de l'échange dérivée/espérance grâce à \(\partial_s\widehat G\) bornée (hypothèse de la question) et domination.
+\end{itemize}
+
+\item \textbf{Résolution détaillée}
+
+Quand \(\sigma\) est constante, l'EDS
+\(
+\dd S_u=\Diag(S_u)\sigma\,\dd B_u
+\)
+se résout explicitement : pour chaque \(i\in\{1,\dots,d\}\),
+\[
+S_{u}^{i}=s_i\exp\Big(\sigma_{i,\cdot}(B_u-B_t)-\frac12\|\sigma_{i,\cdot}\|^2(u-t)\Big),
+\]
+où \(\sigma_{i,\cdot}\) désigne la \(i\)-ème ligne de \(\sigma\).
+En particulier, \(S_T^i\) dépend de \(s\) uniquement via un facteur multiplicatif \(s_i\), et
+\[
+\frac{\partial S_T^i}{\partial s_j}=
+\begin{cases}
+0,& j\neq i,\\[3pt]
+\displaystyle \exp\Big(\sigma_{i,\cdot}(B_T-B_t)-\frac12\|\sigma_{i,\cdot}\|^2(T-t)\Big)=\frac{S_T^i}{s_i},& j=i.
+\end{cases}
+\]
+Or
+\[
+V(t,s)=\E[\widehat G(S_T^{t,s})].
+\]
+Comme \(\nabla \widehat G\) est bornée (hypothèse), on peut dériver sous le signe espérance et obtenir, pour chaque \(i\),
+\[
+\frac{\partial V}{\partial s_i}(t,s)
+=\E\Big[\sum_{j=1}^d \frac{\partial \widehat G}{\partial s_j}(S_T)\,\frac{\partial S_T^j}{\partial s_i}\Big]
+=\E\Big[\frac{\partial \widehat G}{\partial s_i}(S_T)\,\frac{S_T^i}{s_i}\Big].
+\]
+En écriture vectorielle :
+\[
+\boxed{\quad
+\nabla_s V(t,s)=\Diag(s)^{-1}\,\E\big[\Diag(S_T^{t,s})\,\nabla_s \widehat G(S_T^{t,s})\big].
+\quad}
+\]
+
+\item \textbf{Conclusion claire}
+
+\[
+\boxed{\ \partial_{s_i}V(t,s)=\E\!\left[\partial_{s_i}\widehat G(S_T^{t,s})\,\frac{S_T^{t,s,i}}{s_i}\right],\ \ i=1,\dots,d.}
+\]
+\end{enumerate}
+
+\newpage
+\subsection*{Question 18}
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*]
+\item \textbf{Analyse du problème}
+
+Nature : transmettre une inégalité ``support vs gradient'' de \(\widehat G\) (Question 13) à \(V\) via la représentation en espérance et l'expression de \(\nabla V\).
+
+\item \textbf{Outils du cours utilisés}
+\begin{itemize}[leftmargin=*]
+  \item Question 13 : pour tout \(a\in K^\star\), \(\delta_K(a)\widehat G(x)-a^\top\Diag(x)\nabla \widehat G(x)\ge 0\).
+  \item Question 16 : \(V(t,s)=\E[\widehat G(S_T^{t,s})]\).
+  \item Question 17 : \(a^\top\Diag(s)\nabla V(t,s)=\E[a^\top\Diag(S_T)\nabla \widehat G(S_T)]\).
+\end{itemize}
+
+\item \textbf{Résolution détaillée}
+
+Fixons \(a\in K^\star\). Appliquons l'inégalité de la Question 13 au point \(x=S_T^{t,s}\) (aléatoire) :
+\[
+\delta_K(a)\widehat G(S_T)-a^\top\Diag(S_T)\nabla \widehat G(S_T)\ge 0\quad \PP\text{-p.s.}
+\]
+En prenant l'espérance,
+\[
+\delta_K(a)\E[\widehat G(S_T)]-\E[a^\top\Diag(S_T)\nabla \widehat G(S_T)]\ge 0.
+\]
+Or \(\E[\widehat G(S_T)]=V(t,s)\). De plus, par la formule de la Question 17,
+\[
+a^\top\Diag(s)\nabla V(t,s)=\E[a^\top\Diag(S_T)\nabla \widehat G(S_T)].
+\]
+Donc
+\[
+\delta_K(a)\,V(t,s)-a^\top\Diag(s)\nabla V(t,s)\ge 0,\qquad \forall a\in K^\star.
+\]
+En particulier,
+\[
+\boxed{\ \inf_{a\in K^\star}\Big\{\delta_K(a)V(t,s)-a^\top\Diag(s)\nabla V(t,s)\Big\}\ge 0.\ }
+\]
+
+\item \textbf{Conclusion claire}
+
+En moyennant l'inégalité de la Question 13 le long de \(S_T^{t,s}\), on obtient la contrainte analogue pour \(V\) :
+\(\delta_K(a)V-a^\top\Diag(s)\nabla V\ge 0\) pour tout \(a\in K^\star\).
+\end{enumerate}
+
+\newpage
+\subsection*{Question 19}
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*]
+\item \textbf{Analyse du problème}
+
+Nature : \emph{vérification} / construction d'une stratégie de couverture à partir d'une solution lisse \(V\) de l'équation linéaire, et utilisation de la contrainte duale (Question 18) pour montrer que la stratégie appartient à \(K\).
+
+Objectif : montrer que si une condition d'intégrabilité est satisfaite, alors \(V\ge v\), donc \(V\) est un prix de super-réplication.
+
+\item \textbf{Outils du cours utilisés}
+\begin{itemize}[leftmargin=*]
+  \item Itô pour \(V(u,S_u)\) et hypothèse \(LV=0\).
+  \item Question 18 + implication admise (énoncé après Question 1) pour conclure que \(\Diag(s)\nabla V/V\in K\).
+  \item Définition de la richesse auto-financée et admissibilité (intégrabilité quadratique) : cadre de l'énoncé.
+\end{itemize}
+
+\item \textbf{Résolution détaillée}
+
+Fixons \((t,s)\) et considérons le processus \(S^{t,s}\). Posons
+\[
+W_u:=V(u,S_u^{t,s}),\qquad u\in[t,T].
+\]
+Comme \(V\in C^{1,2}\) et \(LV=0\) sur \([0,T)\times\R^d\), Itô donne
+\[
+\dd W_u=\dd V(u,S_u)= (LV)(u,S_u)\dd u + (\nabla_s V(u,S_u))^\top \Diag(S_u)\sigma\,\dd B_u
+ = (\nabla_s V(u,S_u))^\top \Diag(S_u)\sigma\,\dd B_u.
+\]
+On réécrit le terme de diffusion sous la forme \(W_u\,\pi_u^\top\sigma\,\dd B_u\) en posant
+\[
+\pi_u := \Diag(S_u)\,\frac{\nabla_s V(u,S_u)}{V(u,S_u)}\in\R^d,
+\]
+de sorte que
+\[
+\dd W_u = W_u\,\pi_u^\top \sigma\,\dd B_u.
+\]
+La condition d'intégrabilité donnée dans l'énoncé de la Question 19 assure précisément que
+\[
+\int_t^T |\sigma^\top \pi_u|^2\dd u<\infty\quad \PP\text{-p.s.}
+\]
+donc \(\pi\in\Acal\) et \(W\) est bien une richesse auto-financée avec richesse initiale \(W_t=V(t,s)\).
+
+\paragraph{Vérification de la contrainte \(\pi_u\in K\).}
+Par la Question 18, pour tout \(a\in K^\star\),
+\[
+\delta_K(a)V(u,x)-a^\top\Diag(x)\nabla V(u,x)\ge 0,\qquad \forall (u,x).
+\]
+En divisant par \(V(u,x)>0\) (cas pertinent), on obtient
+\[
+\delta_K(a)-a^\top \Big(\Diag(x)\frac{\nabla V(u,x)}{V(u,x)}\Big)\ge 0,\qquad \forall a\in K^\star.
+\]
+Par l'implication admise (énoncé après Question 1), cela implique
+\[
+\Diag(x)\frac{\nabla V(u,x)}{V(u,x)}\in K.
+\]
+En prenant \(x=S_u\), on conclut \(\pi_u\in K\) \(\PP\otimes\ell\)-p.p., donc \(\pi\in\Acal_K\).
+
+\paragraph{Super-réplication du payoff.}
+Par construction, \(W_T=V(T,S_T)=\widehat G(S_T)\). Or par définition de \(\widehat G\) (Question 11), en prenant \(a=0\), on a \(\widehat G(x)\ge G(x)\) pour tout \(x\).
+Donc
+\[
+W_T=\widehat G(S_T)\ge G(S_T)\quad \PP\text{-p.s.}
+\]
+Ainsi, avec richesse initiale \(V(t,s)\), la stratégie \(\pi\in\Acal_K\) super-réplique \(G(S_T)\). Par définition de \(v\),
+\[
+v(t,s)\le V(t,s),
+\]
+soit \(\boxed{V\ge v}\).
+
+\item \textbf{Conclusion claire}
+
+Sous la condition d'intégrabilité, la stratégie \(\pi=\Diag(S)\nabla V/V\) est admissible et dans \(K\), et produit la richesse \(W=V(t,S_t)\) telle que \(W_T=\widehat G(S_T)\ge G(S_T)\). Donc \(\boxed{V\ge v}\).
+\end{enumerate}
+
+\newpage
+\subsection*{Question 20}
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*]
+\item \textbf{Analyse du problème}
+
+Nature : chaînage des inégalités obtenues : \(v\ge \bar p\) (Question 6), \(\bar p\ge V\) (Question 15), et \(V\ge v\) (Question 19) \(\Rightarrow\) égalité.
+
+\item \textbf{Outils du cours utilisés}
+\begin{itemize}[leftmargin=*]
+  \item Question 6 : \(v\ge \bar p\).
+  \item Question 15 : \(\bar p\ge V\).
+  \item Question 19 : \(V\ge v\) (sous l'hypothèse d'intégrabilité).
+\end{itemize}
+
+\item \textbf{Résolution détaillée}
+
+Sous l'hypothèse de la Question 19,
+\[
+v(t,s)\ge \bar p(t,s)\ge V(t,s)\ge v(t,s).
+\]
+Donc toutes ces quantités sont égales :
+\[
+\boxed{\ V(t,s)=v(t,s)=\bar p(t,s)\quad \text{pour tout }(t,s).\ }
+\]
+
+\item \textbf{Conclusion claire}
+
+Dans ce cas, la \emph{dualité} est exacte et le prix de super-réplication sous contraintes est donné par la solution linéaire \(V\) : \(\boxed{V=v=\bar p}\).
+\end{enumerate}
+
+\newpage
+\section*{FICHE RÉCAPITULATIVE EXAMEN (ultra-synthèse)}
+\addcontentsline{toc}{section}{FICHE RÉCAPITULATIVE EXAMEN (ultra-synthèse)}
+
+\subsection*{1) Astuces d'examen (méthodes types, pièges)}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Fonction support} : toujours repartir de \(\delta_K(x)=\sup_{y\in K}x^\top y\) pour obtenir \(\delta_K(x)-x^\top y\ge 0\). C'est \emph{la} brique pour faire apparaître des dérives \(\le 0\).
+  \item \textbf{Produit \(WY\)} : viser un calcul \(\dd(WY)=\text{(martingale)} + WY(\pi^\top\nu-\delta_K(\nu))\dd t\). Le terme \(\pi^\top\nu-\delta_K(\nu)\le 0\) vient \emph{exactement} de la contrainte.
+  \item \textbf{Local super-martingale \(\to\) super-martingale} : si non-négatif, conclure par localisation + Fatou conditionnel.
+  \item \textbf{Dualité} : si \(W_T\ge G(S_T)\), alors \(w\ge \sup_\nu \E[Y_TG(S_T)]\). C'est le ``primal \(\ge\) dual''.
+  \item \textbf{DPP \(\Rightarrow\) PDE} : en cas lisse, appliquer Itô à \(p(t,S_t,Y_t)\), utiliser le DPP et faire tendre l'horizon court (comme Poly, Chapitre 7).
+  \item \textbf{Cône et homogénéité} : si \(K^\star\) est un cône, normaliser sur la sphère \(K_1^\star\) pour obtenir une contrainte de gradient finie.
+  \item \textbf{Bord terminal} : contrôles ``\(a/(T-t)\) sur \([t,T]\)'' + Girsanov permettent de créer un \emph{impulsion} qui donne le \(\widehat G\).
+  \item \textbf{Vérification (construction de stratégie)} : tester \(W_u=V(u,S_u)\). Si \(LV=0\), alors \(\dd W=W\pi^\top\sigma\dd B\) avec \(\pi=\Diag(S)\nabla V/V\). Vérifier \(\pi\in K\) via le critère dual.
+  \item \textbf{Piège classique} : ``strictement convexe \(\Rightarrow\) maximiseur unique'' est faux ; en revanche maximiseur \(\Rightarrow\) extrémal (Poly, Prop. 1.2.6).
+\end{itemize}
+
+\subsection*{2) Définitions clés utilisées}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Stratégie admissible} \(\pi\in\Acal\) : progressive, \(\int_0^T|\sigma(S_t)^\top\pi_t|^2\dd t<\infty\) \(\PP\)-p.s. (énoncé).
+  \item \textbf{Stratégie contrainte} \(\pi\in\Acal_K\) : \(\pi_t\in K\) \(\PP\otimes\ell\)-p.p. (énoncé).
+  \item \textbf{Fonction valeur super-réplication} \(v(t,s)\) : plus petit \(w\) permettant \(W_T\ge G(S_T)\) \(\PP\)-p.s. (énoncé).
+  \item \textbf{Fonction support} \(\delta_K(x)=\sup_{y\in K}x^\top y\), domaine \(K^\star=\{x:\delta_K(x)<\infty\}\) (énoncé).
+  \item \textbf{Valeur duale} \(p(t,s,y)=\sup_{\nu\in\Acal^\star}\E[Y_T^{t,s,y,\nu}G(S_T^{t,s})]\) (énoncé), et \(\bar p(t,s)=p(t,s,1)\).
+  \item \textbf{DPP} : \(p(t,s,y)=\sup_\nu \E[p(\tau,S_\tau,Y_\tau)]\) (analogue de Poly, Chap. 7, Th. 7.2.4).
+  \item \textbf{HJB/Hamiltonien} : opérateur \(\mathcal{L}\) + supremum sur \(a\in K^\star\) (Question 8).
+\end{itemize}
+
+\subsection*{3) Propositions \& théorèmes mobilisés (avec références)}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Maximiseur strictement convexe \(\Rightarrow\) extrémal} : Poly, Chap. 1, Proposition 1.2.6.
+  \item \textbf{Continuité des convexes sur l'intérieur du domaine} : Poly, Chap. 3, Corollaire 3.1.6.
+  \item \textbf{Existence/unicité EDS lipschitz} : Poly, Chap. 6, Théorème 6.1.1.
+  \item \textbf{DPP} : Poly, Chap. 7, Théorème 7.2.4 (adaptation à notre problème).
+  \item \textbf{Équation dynamique (cas lisse)} : Poly, Chap. 7, Théorème 7.3.5 (principe : DPP + Itô).
+  \item \textbf{Lien diffusion/PDE} : Poly, Chap. 6, Proposition 6.3.2.
+  \item \textbf{Feynman--Kac (Cauchy)} : Poly, Chap. 6, Théorème 6.3.3.
+  \item \textbf{(Standard)} \(\cE(\int \theta\dd B)\) martingale sous Novikov \(\Rightarrow\) Girsanov (utilisé explicitement à la Q11).
+  \item \textbf{(Standard)} local super-martingale non-négative \(\Rightarrow\) super-martingale.
+\end{itemize}
+
+\subsection*{4) Schémas mentaux («\,si on me donne X, je pense à Y\,»)}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Contrainte \(\pi\in K\)} \(\Rightarrow\) introduire \(\delta_K\) et un \(\nu\in K^\star\), viser \(\delta_K(\nu)\ge \nu^\top\pi\).
+  \item \textbf{Montrer une borne sur \(w\)} \(\Rightarrow\) construire un facteur \(Y\) et prouver que \(WY\) est super-martingale.
+  \item \textbf{Valeur définie par sup d'espérances} \(\Rightarrow\) DPP puis HJB si régulier.
+  \item \textbf{Bord \(t=T\)} \(\Rightarrow\) contrôles concentrés sur \([t,T]\) + changement de mesure pour obtenir l'enveloppe \(\widehat G\).
+  \item \textbf{Montrer \(V\ge v\)} \(\Rightarrow\) proposer la stratégie \(\pi=\Diag(S)\nabla V/V\) (``delta hedging en proportion''), vérifier \(\pi\in K\) par un critère dual.
+\end{itemize}
+
+\end{document}
+
